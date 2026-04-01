@@ -1,0 +1,1436 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dragon Egg — Rise of the Dragon</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@400;600&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:#050210;display:flex;align-items:center;justify-content:center;min-height:100vh;font-family:'Cinzel',serif;overflow:hidden;user-select:none;}
+#gc{display:block;cursor:pointer;max-width:100vw;max-height:100vh;}
+#hp-bars{position:fixed;top:8px;left:50%;transform:translateX(-50%);width:480px;display:none;pointer-events:none;}
+.hp-box{background:rgba(8,3,20,.94);border:2px solid #7a5c10;border-radius:8px;padding:5px 10px;width:196px;}
+.hp-box.ep{float:right;}
+.hp-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:2px;}
+.hp-label{font-size:9px;color:#c8a84b;letter-spacing:1.5px;text-transform:uppercase;}
+.hp-sts{font-size:10px;letter-spacing:1px;}
+.hp-out{background:#1a0a0a;border:1px solid #333;border-radius:3px;height:7px;overflow:hidden;}
+.hp-in{height:100%;border-radius:3px;background:linear-gradient(90deg,#2ecc71,#27ae60);transition:width .22s,background .3s;}
+.hp-in.low{background:linear-gradient(90deg,#e74c3c,#c0392b);}
+.hp-in.mid{background:linear-gradient(90deg,#f39c12,#e67e22);}
+.hp-txt{font-size:8px;color:#f5e6c8;text-align:right;margin-top:2px;}
+#battle-ui{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:480px;display:none;pointer-events:none;}
+.blog{background:rgba(5,2,15,.96);border-top:2px solid #4a3060;border-left:2px solid #4a3060;border-right:2px solid #4a3060;padding:5px 12px;min-height:46px;}
+.blog-p{font-family:'IM Fell English',serif;font-size:10px;color:#666;line-height:1.4;}
+.blog-c{font-family:'IM Fell English',serif;font-size:12px;color:#f5e6c8;line-height:1.5;margin-top:1px;}
+.mpanel{background:rgba(8,3,18,.97);border-top:3px solid #7a5c10;padding:5px;display:grid;grid-template-columns:1fr 1fr;gap:4px;pointer-events:all;}
+.mbtn{background:rgba(25,10,45,.9);border:2px solid #3a2050;border-radius:6px;color:#f5e6c8;font-family:'Cinzel',serif;font-size:9.5px;padding:7px 8px;cursor:pointer;text-align:left;transition:all .12s;line-height:1.4;}
+.mbtn:hover:not(:disabled){border-color:#8b6914;background:rgba(55,25,85,.9);transform:translateY(-1px);}
+.mbtn:disabled{opacity:.35;cursor:not-allowed;}
+.mbtn .mn{display:block;font-weight:600;font-size:10px;}
+.mbtn .mt{display:block;font-size:8px;color:#9a7030;margin-top:1px;}
+.upanel{background:rgba(8,3,18,.97);padding:4px 5px;display:grid;grid-template-columns:1fr 1fr;gap:4px;pointer-events:all;border-top:1px solid #1a0a28;}
+.ubtn{background:rgba(25,10,45,.9);border:2px solid #3a2050;border-radius:6px;color:#f5e6c8;font-family:'Cinzel',serif;font-size:9px;padding:6px 8px;cursor:pointer;transition:all .12s;}
+.ubtn:hover:not(:disabled){border-color:#8b6914;background:rgba(55,25,85,.9);}
+.ubtn:disabled{opacity:.3;cursor:not-allowed;}
+#raising-ui{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:480px;display:none;pointer-events:all;}
+.rstats{background:rgba(8,3,20,.94);border:2px solid #7a5c10;border-radius:6px 6px 0 0;padding:5px 10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:2px;}
+.rstats span{font-size:9px;color:#9a7030;}
+.sv{color:#f5e6c8!important;}
+.apanel{background:rgba(8,3,18,.97);border-top:3px solid #7a5c10;padding:5px;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;}
+.abtn{background:rgba(25,10,45,.9);border:2px solid #3a2050;border-radius:6px;color:#f5e6c8;font-family:'Cinzel',serif;font-size:9px;padding:7px 4px;cursor:pointer;text-align:center;transition:all .12s;}
+.abtn:hover:not(:disabled){border-color:#8b6914;background:rgba(55,25,85,.9);}
+.abtn.xp{border-color:#1a5040;}.abtn.xp:hover{border-color:#3a9070;}
+.abtn.sh{border-color:#504020;}.abtn.sh:hover{border-color:#806030;}
+.ai{font-size:15px;display:block;margin-bottom:2px;}.an{font-weight:600;font-size:10px;display:block;}.as{font-size:7px;color:#9a7030;display:block;margin-top:1px;}
+.ov{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(8,3,22,.97);border:2px solid #7a5c10;border-radius:12px;padding:18px 22px;text-align:center;display:none;pointer-events:all;z-index:200;max-width:320px;width:92%;}
+.ov h2{font-family:'Cinzel Decorative',serif;color:#c8a84b;margin-bottom:8px;font-size:15px;}
+.ov p{font-family:'IM Fell English',serif;font-size:12px;color:#f0ddb8;line-height:1.7;margin-bottom:10px;white-space:pre-line;}
+.gbt{background:rgba(122,92,16,.35);border:2px solid #7a5c10;border-radius:6px;color:#c8a84b;font-family:'Cinzel',serif;font-size:11px;padding:7px 18px;cursor:pointer;transition:all .2s;}
+.gbt:hover{background:rgba(122,92,16,.65);}
+#nmin{background:rgba(25,10,45,.8);border:2px solid #3a2050;border-radius:6px;color:#f5e6c8;font-family:'Cinzel',serif;font-size:14px;padding:7px 12px;width:175px;text-align:center;outline:none;display:block;margin:0 auto 10px;}
+#nmin:focus{border-color:#7a5c10;}
+.tgrid{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:8px 0 12px;}
+.tbtn{border:2px solid #3a2050;border-radius:7px;padding:7px 5px;cursor:pointer;font-family:'Cinzel',serif;font-size:10px;color:#f5e6c8;background:rgba(25,10,45,.9);transition:all .15s;}
+.tbtn:hover{transform:scale(1.03);}
+.tbtn.active.fire{border-color:#ff4422;background:rgba(140,30,10,.5);}
+.tbtn.active.water{border-color:#2299ff;background:rgba(10,55,140,.5);}
+.tbtn.active.wind{border-color:#44cc88;background:rgba(20,100,60,.5);}
+.tbtn.active.earth{border-color:#cc9944;background:rgba(100,65,20,.5);}
+.tdsc{font-size:8px;color:#9a7030;display:block;margin-top:2px;}
+.si{display:flex;justify-content:space-between;align-items:center;background:rgba(25,10,45,.8);border:1px solid #3a2050;border-radius:5px;padding:7px 9px;margin-bottom:5px;}
+.sil{text-align:left;}.sin{font-size:11px;font-weight:600;color:#f5e6c8;}.sid{font-size:8px;color:#9a7030;margin-top:1px;}
+.sbb{background:rgba(122,92,16,.4);border:1px solid #7a5c10;border-radius:4px;color:#c8a84b;font-family:'Cinzel',serif;font-size:9px;padding:5px 9px;cursor:pointer;transition:all .15s;white-space:nowrap;}
+.sbb:hover{background:rgba(122,92,16,.7);}
+#sg{font-size:11px;color:#c8a84b;margin-bottom:9px;}
+
+/* ── VILLAGE ── */
+#village-ui{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:480px;display:none;pointer-events:all;}
+.vbar{background:rgba(8,3,20,.95);border-top:3px solid #7a5c10;padding:7px 12px;display:flex;justify-content:space-between;align-items:center;}
+.vbar-left .vname{font-family:‘Cinzel Decorative’,serif;font-size:13px;color:#c8a84b;}
+.vbar-left .vsub{font-size:9px;color:#8a6a28;margin-top:2px;}
+.vleave{background:rgba(122,92,16,.35);border:2px solid #7a5c10;border-radius:6px;color:#c8a84b;font-family:‘Cinzel’,serif;font-size:11px;padding:8px 16px;cursor:pointer;transition:all .2s;}
+.vleave:hover{background:rgba(122,92,16,.65);}
+/* ── NPC Dialog ── */
+#npc-ov{max-width:300px;}
+.npc-head{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.npc-badge{font-size:9px;padding:2px 6px;border-radius:4px;font-weight:bold;color:#fff;}
+#npc-txt{font-size:12px;font-family:‘IM Fell English’,serif;color:#f0ddb8;line-height:1.7;white-space:pre-line;margin-bottom:10px;}
+#npc-task-box{background:rgba(25,10,45,.7);border:1px solid #3a2050;border-radius:6px;padding:8px 10px;margin-bottom:10px;display:none;}
+.ntask-desc{font-size:10px;color:#c8a84b;margin-bottom:4px;}
+.ntask-prog{font-size:9px;color:#9a7030;margin-bottom:6px;}
+.ntask-rew{font-size:9px;color:#66aaff;margin-bottom:6px;}
+#npc-claim{background:rgba(50,120,60,.5);border:2px solid #2a8040;border-radius:5px;color:#88ffaa;font-family:‘Cinzel’,serif;font-size:10px;padding:5px 14px;cursor:pointer;transition:all .2s;}
+#npc-claim:hover:not(:disabled){background:rgba(50,120,60,.8);}
+#npc-claim:disabled{opacity:.35;cursor:not-allowed;}
+.nclaim-done{font-size:10px;color:#66cc88;font-family:‘Cinzel’,serif;}
+</style>
+
+</head>
+<body>
+<canvas id="gc"></canvas>
+
+<div id="hp-bars">
+  <div class="hp-box">
+    <div class="hp-row"><span class="hp-label" id="pn">Dragon</span><span class="hp-sts" id="ps"></span></div>
+    <div class="hp-out"><div class="hp-in" id="pb" style="width:100%"></div></div>
+    <div class="hp-txt" id="pt">70/70</div>
+  </div>
+  <div class="hp-box ep">
+    <div class="hp-row"><span class="hp-label" id="en">Enemy</span><span class="hp-sts" id="es"></span></div>
+    <div class="hp-out"><div class="hp-in" id="eb" style="width:100%"></div></div>
+    <div class="hp-txt" id="et">70/70</div>
+  </div>
+</div>
+
+<div id="battle-ui">
+  <div class="blog"><div class="blog-p" id="blp"></div><div class="blog-c" id="blc">The battle begins!</div></div>
+  <div class="mpanel" id="mpanel">
+    <button class="mbtn" id="mv0" onclick="G.pickMove(0)"></button>
+    <button class="mbtn" id="mv1" onclick="G.pickMove(1)"></button>
+    <button class="mbtn" id="mv2" onclick="G.pickMove(2)"></button>
+    <button class="mbtn" id="mv3" onclick="G.pickMove(3)"></button>
+  </div>
+  <div class="upanel">
+    <button class="ubtn" id="pot-btn" onclick="G.usePotion()">🧪 Use Item <span id="pot-cnt">(2)</span></button>
+    <button class="ubtn" id="flee-btn" style="display:none" onclick="G.flee()">🏃 Flee</button>
+  </div>
+</div>
+
+<div id="raising-ui">
+  <div class="rstats">
+    <span>Day <span class="sv" id="rd">0</span>/7</span>
+    <span>HP <span class="sv" id="rh">70/70</span></span>
+    <span>ATK <span class="sv" id="ra">18</span></span>
+    <span>DEF <span class="sv" id="rdf">15</span></span>
+    <span>SPD <span class="sv" id="rs">12</span></span>
+    <span>🪙<span class="sv" id="rg">50</span></span>
+    <span>🧪<span class="sv" id="rp">2</span></span>
+  </div>
+  <div class="apanel">
+    <button class="abtn" onclick="G.act('feed')"><span class="ai">🍖</span><span class="an">Feed</span><span class="as">+12 MaxHP</span></button>
+    <button class="abtn" onclick="G.act('train')"><span class="ai">⚔️</span><span class="an">Train</span><span class="as">+5 ATK +4 DEF</span></button>
+    <button class="abtn" onclick="G.act('sprint')"><span class="ai">💨</span><span class="an">Sprint</span><span class="as">+6 SPD</span></button>
+    <button class="abtn" onclick="G.act('rest')"><span class="ai">💤</span><span class="an">Rest</span><span class="as">Full HP Restore</span></button>
+    <button class="abtn xp" onclick="G.act('explore')"><span class="ai">🗺️</span><span class="an">Explore</span><span class="as">Wild Encounter</span></button>
+    <button class="abtn sh" onclick="G.openShop()"><span class="ai">🛒</span><span class="an">Shop</span><span class="as">Buy Items</span></button>
+  </div>
+</div>
+
+<div class="ov" id="msg-ov">
+  <h2 id="msg-t">Message</h2><p id="msg-b">…</p>
+  <button class="gbt" onclick="G.closeMsg()">Continue</button>
+</div>
+
+<div class="ov" id="name-ov">
+  <h2>A Dragon is Born!</h2>
+  <p style="margin-bottom:6px;font-size:11px;">Name your dragon:</p>
+  <input type="text" id="nmin" maxlength="12" placeholder="Enter name…" value="Ember">
+  <p style="font-size:9px;color:#9a7030;margin-bottom:4px;font-family:'Cinzel',serif;">Choose your element:</p>
+  <div class="tgrid">
+    <button class="tbtn fire"  onclick="G.selType('fire')">🔥 Fire<span class="tdsc">Beats Wind</span></button>
+    <button class="tbtn water" onclick="G.selType('water')">💧 Water<span class="tdsc">Beats Fire</span></button>
+    <button class="tbtn wind"  onclick="G.selType('wind')">🌪️ Wind<span class="tdsc">Beats Earth</span></button>
+    <button class="tbtn earth" onclick="G.selType('earth')">⛰️ Earth<span class="tdsc">Beats Water</span></button>
+  </div>
+  <button class="gbt" onclick="G.setName()">Begin Journey</button>
+</div>
+
+<div class="ov" id="shop-ov">
+  <h2>🛒 Item Shop</h2>
+  <div id="sg">🪙 Gold: <span id="sg-val">50</span></div>
+  <div class="si"><div class="sil"><div class="sin">🧪 Potion</div><div class="sid">Restore 60 HP in battle</div></div><button class="sbb" onclick="G.buyItem('potion',30)">30🪙</button></div>
+  <div class="si"><div class="sil"><div class="sin">✨ Elixir</div><div class="sid">Fully restore HP in battle</div></div><button class="sbb" onclick="G.buyItem('elixir',70)">70🪙</button></div>
+  <button class="gbt" style="margin-top:4px;" onclick="G.closeShop()">Close</button>
+</div>
+
+<div id="village-ui">
+  <div class="vbar">
+    <div class="vbar-left">
+      <div class="vname" id="v-name">Embervale</div>
+      <div class="vsub" id="v-sub">A warm trading post for young drakes</div>
+    </div>
+    <button class="vleave" onclick="G.leaveVillage()">🏕️ Leave for Training ▶</button>
+  </div>
+</div>
+
+<div class="ov" id="npc-ov">
+  <div class="npc-head">
+    <h2 id="npc-nm" style="margin:0;font-size:16px;"></h2>
+    <span class="npc-badge" id="npc-typ"></span>
+  </div>
+  <p id="npc-txt"></p>
+  <div id="npc-task-box">
+    <div class="ntask-desc" id="npc-tdesc"></div>
+    <div class="ntask-prog" id="npc-tprog"></div>
+    <div class="ntask-rew" id="npc-trew"></div>
+    <button id="npc-claim" onclick="G.claimTask()">Claim Reward</button>
+    <span class="nclaim-done" id="npc-claimed" style="display:none;">✓ Reward Claimed!</span>
+  </div>
+  <button class="gbt" onclick="G.closeNPC()">Close</button>
+</div>
+
+<script>
+const G=(()=>{
+const canvas=document.getElementById('gc'),ctx=canvas.getContext('2d'),W=480,H=370;
+let scale=1;
+function resize(){scale=Math.min(window.innerWidth/W,window.innerHeight/H,2.2);canvas.style.width=(W*scale)+'px';canvas.style.height=(H*scale)+'px';canvas.width=W;canvas.height=H;['battle-ui','hp-bars','raising-ui','village-ui'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.width=(W*scale)+'px';});}
+resize();window.addEventListener('resize',resize);
+
+// ══════════════════════════════════════════
+// STATIC DATA
+// ══════════════════════════════════════════
+const TC={
+  fire: {main:'#ff5533',dark:'#882200',light:'#ffaa88',wing:'#cc3310',eye:'#ffff00',belly:'#ffccaa'},
+  water:{main:'#33aaff',dark:'#004499',light:'#aadfff',wing:'#1166cc',eye:'#00ffee',belly:'#c0e0ff'},
+  wind: {main:'#44cc88',dark:'#1a6644',light:'#99ffcc',wing:'#2a9966',eye:'#eeff44',belly:'#bbffdd'},
+  earth:{main:'#cc9944',dark:'#664422',light:'#eecc77',wing:'#aa7722',eye:'#ff3322',belly:'#ffddaa'}
+};
+const TI={fire:'🔥',water:'💧',wind:'🌪️',earth:'⛰️',neutral:'🌑'};
+const TSIG={
+  fire: {name:'Inferno Blast',power:80,acc:90, type:'fire', fx:'BURN',     fxC:.28,icon:'🔥',anim:'fire'},
+  water:{name:'Tidal Wave',   power:80,acc:90, type:'water',fx:'SLOW',     fxC:.25,icon:'💧',anim:'water'},
+  wind: {name:'Gale Force',   power:80,acc:90, type:'wind', fx:'SLOW',     fxC:.30,icon:'🌪️',anim:'wind'},
+  earth:{name:'Stone Crash',  power:85,acc:85, type:'earth',fx:'LOWER_DEF',fxC:.38,icon:'⛰️',anim:'earth'}
+};
+const UMV=[
+  {name:'Claw Strike',power:55,acc:100,type:'normal',fx:null,       fxC:0,  icon:'⚔️', anim:'claw'},
+  {name:'Wing Blast', power:45,acc:100,type:'wind',  fx:'SLOW',     fxC:.30,icon:'🌀', anim:'wind'},
+  {name:'Dragon Roar',power:0, acc:100,type:'normal',fx:'LOWER_ATK',fxC:1.0,icon:'📣', anim:'roar'}
+];
+const CHART={
+  fire: {wind:1.6,water:.6, fire:.75,earth:1,   neutral:1},
+  water:{fire:1.6,earth:.6, water:.75,wind:1,   neutral:1},
+  wind: {earth:1.6,fire:.6, wind:.75,water:1,   neutral:1},
+  earth:{water:1.6,wind:.6, earth:.75,fire:1,   neutral:1}
+};
+
+// ══════════════════════════════════════════
+// VILLAGE DATA + MYTHOLOGY TRAVEL SEQUENCES
+// ══════════════════════════════════════════
+const VILLAGES=[
+  {name:'Embervale',sub:'A warm trading post -- where old fire still warms the stone',
+   sky:['#1a0e06','#2e1a0a'],gnd:['#3a1e0a','#1e0c04'],acc:'#ff8844',
+   bldCols:[['#5a2a10','#8a3a18'],['#6a3018','#9a4828'],['#4a2210','#7a3218']],
+   npcs:[
+     {name:'Pyra',type:'fire',x:118,y:242,
+      col:{main:'#ff6633',dark:'#882200',light:'#ffaa88',wing:'#cc3310',eye:'#ffff00',belly:'#ffccaa'},
+      lines:"I was born in a cave on the southern slope where Tiamat's first breath still warms the stone.\n\nEvery fire dragon carries a piece of that ancient chaos in their lungs. When we breathe flame we are not destroying -- we are remembering. Honoring the mother who became the sky itself.\n\nThe Forest Drake to the east is a fallen guardian. It forgot what it was protecting. Centuries of solitude will do that to a creature. Do not make the same mistake -- know what you fight for.",
+      task:{id:'v0a',type:'wild_win',target:1,desc:'Win 1 wild battle',rew:{type:'stat_atk',amount:6}}},
+     {name:'Cinder',type:'earth',x:352,y:238,
+      col:{main:'#cc9944',dark:'#664422',light:'#eecc77',wing:'#aa7722',eye:'#ff3322',belly:'#ffddaa'},
+      lines:"My grandmother said that before this valley had a name dragons ruled all the mountains from here to the eastern sea.\n\nThen men came with their iron swords and their priests who called us monsters in their books. But we were here before the first word was written. The land remembers even if they do not.\n\nThe Forest Drake was the oldest of us. Something it saw in the deep caves broke it a century ago. Go carefully. Finish what the old guardian cannot.",
+      task:{id:'v0b',type:'gold',target:30,desc:'Have 30+ gold',rew:{type:'potion',amount:1}}}
+   ]},
+  {name:'Tidehaven',sub:'Built where the river meets the sea -- the oldest covenant',
+   sky:['#040e1a','#081826'],gnd:['#0a1e30','#060e1a'],acc:'#44aaff',
+   bldCols:[['#0a2a44','#1a4060'],['#0e3050','#1e4870'],['#082438','#183858']],
+   npcs:[
+     {name:'Coral',type:'water',x:112,y:244,
+      col:{main:'#33aaff',dark:'#004499',light:'#aadfff',wing:'#1166cc',eye:'#00ffee',belly:'#c0e0ff'},
+      lines:"I have swum to the bottom of this harbour where old wrecks rest and seen carvings made by people who named us gods.\n\nIn the old tongue of this coast the word for dragon and the word for river are the same. We give life and we take it back. That is the oldest covenant between sky and earth.\n\nThe Sea Serpent broke that covenant. It no longer guards the deep. It only devours. What it has become is not what it was -- and you must end what it became.",
+      task:{id:'v1a',type:'stat',stat:'maxHp',target:82,desc:'Have 82+ Max HP',rew:{type:'elixir',amount:1}}},
+     {name:'Driftwood',type:'wind',x:358,y:240,
+      col:{main:'#88ddaa',dark:'#226644',light:'#bbffcc',wing:'#44bb77',eye:'#eeff44',belly:'#bbffdd'},
+      lines:"Speed is not merely a gift. It is a philosophy.\n\nThe wind does not wait for permission to move. It does not ask if the mountain is ready. It simply arrives before anything can stop it. In the old northern songs they say the wind was born from the breath of a dragon that flew so fast it tore itself apart and became the sky.\n\nThe Sea Serpent is fast because it is desperate. You must be faster because you are free. That is a very different thing.",
+      task:{id:'v1b',type:'stat',stat:'spd',target:20,desc:'Have 20+ SPD',rew:{type:'stat_spd',amount:5}}}
+   ]},
+  {name:'Skyreach',sub:'Carved from stone older than any kingdom',
+   sky:['#060816','#0c1228'],gnd:['#181e2e','#0e1220'],acc:'#66ddaa',
+   bldCols:[['#1a2a3a','#2a3e52'],['#1e3040','#2e4458'],['#162236','#243448']],
+   npcs:[
+     {name:'Zephyr',type:'wind',x:115,y:240,
+      col:{main:'#44cc88',dark:'#1a6644',light:'#99ffcc',wing:'#2a9966',eye:'#eeff44',belly:'#bbffdd'},
+      lines:"In the old texts of the Eastern kingdoms they wrote that a dragon ascending to the sky causes the heavens to tremble and the rain to answer.\n\nI have seen three dragons make that ascent in my lifetime. Each one left a scar in the clouds that lasted a full season. The storms that followed fed these valleys for a generation.\n\nYou are becoming something the storms will need to account for. I can see it in how you hold your wings now -- different from when you left the egg.",
+      task:{id:'v2a',type:'stat',stat:'atk',target:35,desc:'Have 35+ ATK',rew:{type:'stat_atk',amount:7}}},
+     {name:'Nimbus',type:'water',x:355,y:238,
+      col:{main:'#88ccff',dark:'#2266aa',light:'#ddeeff',wing:'#55aaee',eye:'#00ffee',belly:'#ddeeff'},
+      lines:"I spend my mornings counting the dragons who pass over this mountain moving north toward the high ice.\n\nEvery year there are fewer. Not because they die -- because they withdraw. They sense what is coming and they choose to wait it out in silence. Every age ends. Every age begins again.\n\nThe Storm Wyvern claimed this sky as territory and the others withdrew. Today you reclaim it. Not just for yourself -- for all the ones who flew away.",
+      task:{id:'v2b',type:'wild_win',target:3,desc:'Win 3+ wild battles total',rew:{type:'gold',amount:40}}}
+   ]},
+  {name:'Stonegate',sub:'Where ancient walls hold the memory of fire',
+   sky:['#080c06','#121808'],gnd:['#1e2010','#10120a'],acc:'#ccaa44',
+   bldCols:[['#2a2a18','#3e3e28'],['#302a1a','#46402e'],['#262014','#3a3222']],
+   npcs:[
+     {name:'Boulder',type:'earth',x:118,y:242,
+      col:{main:'#99774d',dark:'#4d3320',light:'#ccbb88',wing:'#806040',eye:'#ff4422',belly:'#ddc899'},
+      lines:"We built these walls from stone that split in the great upheaval -- cracks that go all the way down to where no light reaches.\n\nDefence is not cowardice. A fortress that never falls wins every war. The old earth-scrolls teach it this way: a dragon that cannot be moved cannot be defeated. The mountain does not fight the storm. It simply remains.\n\nThe Inferno Drake has burned three villages before this one. We built the walls higher after each burning. Now we send warriors instead.",
+      task:{id:'v3a',type:'stat',stat:'def',target:30,desc:'Have 30+ DEF',rew:{type:'stat_def',amount:8}}},
+     {name:'Embra',type:'fire',x:352,y:240,
+      col:{main:'#ff5533',dark:'#882200',light:'#ffaa88',wing:'#cc3310',eye:'#ffff00',belly:'#ffccaa'},
+      lines:"I trained for years to face the champions myself. Then I opened a forge instead -- because I realised the world needs makers as much as it needs fighters.\n\nBut I remember everything I learned. The Inferno Drake is rage given body and scale. It does not think. It only burns. Against mindless rage you need precision -- one strike that counts more than a hundred strikes that miss.\n\nStock up on supplies before you face it. A battle fought on empty reserves is already half lost.",
+      task:{id:'v3b',type:'item',target:2,desc:'Carry 2+ items (potions/elixirs)',rew:{type:'stat_hp',amount:16}}}
+   ]},
+  {name:'Duskholm',sub:'Where shadow and flame meet at the edge of the known world',
+   sky:['#080006','#160010'],gnd:['#1a0018','#0e0010'],acc:'#cc66ff',
+   bldCols:[['#1e0a2a','#300e42'],['#240c32','#38104e'],['#1a0824','#2c0c3c']],
+   npcs:[
+     {name:'Umbra',type:'neutral',x:112,y:242,
+      col:{main:'#7b1fa2',dark:'#12005e',light:'#ce93d8',wing:'#4a0072',eye:'#ff4444',belly:'#9c4dcc'},
+      lines:"There is a book in the vault beneath this village written before writing was invented -- carved in stone by claws longer than any dragon alive today.\n\nIt names the Shadow Dragon as keeper of the boundary between what was and what will be. Not evil. Not good. Simply necessary. Every age requires one thing that tests everything else -- a measure by which all other strength is judged.\n\nWhen you face it you will understand something you cannot understand until that moment. I will not spoil it for you.",
+      task:{id:'v4a',type:'stat',stat:'atk',target:48,desc:'Have 48+ ATK',rew:{type:'stat_atk',amount:10}}},
+     {name:'Vesper',type:'wind',x:358,y:238,
+      col:{main:'#55ddbb',dark:'#228866',light:'#99ffee',wing:'#33bb99',eye:'#ffff44',belly:'#bbffee'},
+      lines:"I have stood on this hill since before any road was cut through this forest. I watched a red dragon and a white dragon fight in the sky directly above -- this very ground -- in an age so distant no calendar marks it.\n\nWhen it was over a voice said: what the red dragon reclaims will never be taken again. I have been waiting here ever since to see who would come.\n\nYou arrived. Let me restore your strength before you step into what comes next.",
+      task:{id:'v4b',type:'stat',stat:'maxHp',target:120,desc:'Have 120+ Max HP',rew:{type:'heal',amount:0}}}
+   ]}
+];
+
+// ══════════════════════════════════════════
+// TRAVEL SEQUENCES (mythology + story between locations)
+// Each entry has pages shown as travel cutscene before arriving at that village
+// ══════════════════════════════════════════
+const TRAVEL_SEQ=[
+  // Journey to Embervale (village 0) -- after naming, first journey
+  {dest:0,pages:[
+    {text:"When above the heavens had not yet been named and below the earth had not yet received a name naught but primordial Apsu their begetter and Tiamat she who bore them all their waters were commingled as one body",
+     attrib:"Enuma Elish, Tablet I\nBabylon, circa 1800 BCE\nTranslated L.W. King, 1902",
+     story:false},
+    {text:"From the beginning all dragonkind shared one origin -- the primordial deep.\n\nTiamat the dragon-mother was not slain in defeat. She was transformed. Her body became the sky. Her blood became the rivers. Her breath -- still warm in the oldest caves -- became the flame that every fire dragon carries without knowing why.\n\nYou carry that breath now. It has been waiting in your scales since before you broke the shell.",
+     attrib:"",story:true},
+    {text:"The road east leads to Embervale -- a village built on stone that remembers the first age.\n\nThe dragons there have lived long enough to know what you are becoming before you know it yourself.\n\nListen carefully to what they tell you.",
+     attrib:"",story:true}
+  ]},
+  // Journey to Tidehaven (village 1) -- after Forest Drake
+  {dest:1,pages:[
+    {text:"He slew the Dragon lying on the mountain his heavenly bolt of thunder Indra wielded. Like lowing kine in rapid flow descending the waters glided downward to the ocean",
+     attrib:"Rigveda, Book I, Hymn 32\nIndia, circa 1500 BCE\nTranslated R.T.H. Griffith, 1896",
+     story:false},
+    {text:"In the oldest myths the dragon was not the villain -- it was the lock. Vritra the great serpent coiled around the mountains and held the rains prisoner. When Indra broke the coils the waters flooded back and the land lived again.\n\nYou did the same to the Forest Drake. Something that had turned inward -- that had forgotten its purpose and become a wall -- you opened it. The eastern pass is clear now.\n\nDragons have always been doors as much as they have been weapons.",
+     attrib:"",story:true},
+    {text:"Tidehaven sits where the great rivers meet the salt sea.\n\nThe dragons there remember a covenant older than any kingdom -- the one between sky water and earth that keeps the world turning.\n\nThe Sea Serpent has broken that covenant. They will ask you to restore it.",
+     attrib:"",story:true}
+  ]},
+  // Journey to Skyreach (village 2) -- after Sea Serpent
+  {dest:2,pages:[
+    {text:"The dragon is the chief of the scaly creatures. It can be obscure or bright small or great short or long. In spring it ascends to the sky and in autumn it dwells in the deep. It breathes and clouds form. It speaks and thunder answers",
+     attrib:"Shuowen Jiezi\nXu Shen, China, circa 100 CE",
+     story:false},
+    {text:"In China the dragon was never a monster. It was the emperor of the sky -- a creature of cloud and thunder who brought the rains and kept order between heaven and earth. For a thousand years emperors declared themselves sons of the dragon and wore its image on their robes.\n\nNot because they wanted to seem dangerous.\n\nBecause a dragon is the thing that connects what is above to what is below. It is the hinge of the world.",
+     attrib:"",story:true},
+    {text:"The mountain village of Skyreach is carved from stone older than any known civilization.\n\nThose who live there watch the sky at dawn and dusk for signs of what comes next. They have been watching for you specifically for longer than they will admit.\n\nThe Storm Wyvern commands everything above the treeline. That is about to change.",
+     attrib:"",story:true}
+  ]},
+  // Journey to Stonegate (village 3) -- after Storm Wyvern
+  {dest:3,pages:[
+    {text:"From his shoulders grew a hundred heads of a snake a fearful dragon with dark flickering tongues and from his eyes beneath the brows on his dreadful heads fire flashed and from all his heads fire burned as he glared",
+     attrib:"Hesiod, Theogony\nGreece, circa 700 BCE\nTranslated H.G. Evelyn-White, 1914",
+     story:false},
+    {text:"The Greeks feared Typhon more than any other creature -- a dragon so vast his hundred heads scraped the stars and his voice was the sound of every animal at once. Zeus himself trembled before striking him down with a thunderbolt.\n\nBut Typhon was not simply evil. He was the last child of the earth -- the final wild protest against order imposed by force. Every age has one creature that tests whether that age deserves to continue.\n\nThe Inferno Drake is this age's Typhon. Rage and fire that will not stop until something worthy stops it.",
+     attrib:"",story:true},
+    {text:"Stonegate has stood for three centuries against what comes down from the burning mountains.\n\nThe dragons there built their walls from the same stone that the great upheavals split -- they believe it remembers what broke it and will not break again.\n\nYou will understand what that means when you see the forge.",
+     attrib:"",story:true}
+  ]},
+  // Journey to Duskholm (village 4) -- after Inferno Drake
+  {dest:4,pages:[
+    {text:"Then the dragon began to belch out flames and burn bright homesteads. There was a hot glow that scared everyone for the vile sky-winger would leave nothing alive in his wake. The barrow-warden roared. The ancient night-ravager burned",
+     attrib:"Beowulf\nOld English, circa 700-1000 CE\nTranslated J.R. Hall, 1892",
+     story:false},
+    {text:"There appeared a red dragon and a white dragon fighting above the hill. The red dragon was driven back again and again -- but at last it overcame the white and drove it to the farthest end of the plain. Then the seer said: the red dragon signifies the people of this land. What is buried will rise again.\n\nYou are the red dragon now. Everything you have faced -- every village -- every battle -- has been preparing you for what waits at the edge of the world.",
+     attrib:"Geoffrey of Monmouth, Historia Regum Britanniae\nCirca 1136 CE -- Translated Aaron Thompson, 1718",
+     story:false},
+    {text:"Duskholm is the last village before the boundary.\n\nBeyond it the Shadow Dragon rules a territory older than any map -- older than any name given to any land. Even the eldest dragons do not go there willingly.\n\nThe two dragons in Duskholm have been waiting for you. One holds the key. One holds the door.",
+     attrib:"",story:true}
+  ]}
+];
+const SIC={BURN:'🔥',SLOW:'🐢',LOWER_ATK:'⬇️ATK',LOWER_DEF:'⬇️DEF'};
+const SDOT={BURN:.08};
+
+// Wild enemy colours
+const WC={
+  mg:{main:'#6aaf6a',dark:'#2d5c2d',light:'#b5e6b5',wing:'#4a8c4a',eye:'#ffe040',belly:'#c8e6c9'},
+  cw:{main:'#ff8855',dark:'#882200',light:'#ffccaa',wing:'#cc4422',eye:'#ffff00',belly:'#ffbbaa'},
+  aw:{main:'#44aaff',dark:'#0044aa',light:'#aadcff',wing:'#1166cc',eye:'#00ffcc',belly:'#c0e0ff'},
+  sw:{main:'#88ddaa',dark:'#226644',light:'#bbffcc',wing:'#44bb77',eye:'#eeff44',belly:'#bbffdd'},
+  ll:{main:'#ff6633',dark:'#991100',light:'#ffaa77',wing:'#cc3311',eye:'#ffff00',belly:'#ffcc99'},
+  md:{main:'#99774d',dark:'#4d3320',light:'#ccbb88',wing:'#806040',eye:'#ff4422',belly:'#ddc899'},
+  iw:{main:'#88ccff',dark:'#2266aa',light:'#ddeeff',wing:'#55aaee',eye:'#00ffee',belly:'#ddeeff'},
+  gd:{main:'#55ddbb',dark:'#228866',light:'#99ffee',wing:'#33bb99',eye:'#ffff44',belly:'#bbffee'},
+  ev:{main:'#ff4422',dark:'#881100',light:'#ff9988',wing:'#cc2211',eye:'#ffff00',belly:'#ffaa88'},
+  td:{main:'#2288ff',dark:'#003388',light:'#88ccff',wing:'#1166cc',eye:'#00eeff',belly:'#aaddff'}
+};
+
+const WPOOLS=[
+ [{name:'Mossy Whelp', type:'earth',hp:52,atk:13,def:11,spd:10,col:WC.mg,
+   moves:[{name:'Mud Toss',power:38,acc:100,type:'earth',fx:null,fxC:0},{name:'Scratch',power:28,acc:100,type:'normal',fx:null,fxC:0}]},
+  {name:'Cinder Whelp',type:'fire', hp:48,atk:15,def:9, spd:14,col:WC.cw,
+   moves:[{name:'Ember',    power:36,acc:95, type:'fire', fx:'BURN',fxC:.15},{name:'Claw',power:28,acc:100,type:'normal',fx:null,fxC:0}]}],
+ [{name:'Aqua Whelp',  type:'water',hp:58,atk:15,def:12,spd:16,col:WC.aw,
+   moves:[{name:'Water Spit',power:40,acc:90,type:'water',fx:null,fxC:0},{name:'Bite',power:32,acc:100,type:'normal',fx:null,fxC:0}]},
+  {name:'Storm Whelp', type:'wind', hp:54,atk:16,def:10,spd:20,col:WC.sw,
+   moves:[{name:'Gust',power:38,acc:95,type:'wind',fx:'SLOW',fxC:.2},{name:'Tackle',power:30,acc:100,type:'normal',fx:null,fxC:0}]}],
+ [{name:'Lava Lizard', type:'fire', hp:68,atk:22,def:14,spd:15,col:WC.ll,
+   moves:[{name:'Flame Spit',power:50,acc:90,type:'fire',fx:'BURN',fxC:.22},{name:'Claw Rake',power:38,acc:100,type:'normal',fx:null,fxC:0},{name:'Tail Slap',power:32,acc:100,type:'normal',fx:'LOWER_DEF',fxC:.3}]},
+  {name:'Mud Drake',   type:'earth',hp:72,atk:19,def:20,spd:8, col:WC.md,
+   moves:[{name:'Rock Toss',power:48,acc:95,type:'earth',fx:null,fxC:0},{name:'Mud Bomb',power:40,acc:90,type:'earth',fx:'SLOW',fxC:.25}]}],
+ [{name:'Ice Wyrm',    type:'water',hp:78,atk:26,def:16,spd:17,col:WC.iw,
+   moves:[{name:'Ice Lance',power:55,acc:90,type:'water',fx:'SLOW',fxC:.3},{name:'Bite',power:42,acc:100,type:'normal',fx:null,fxC:0},{name:'Chill Breath',power:0,acc:100,type:'water',fx:'LOWER_ATK',fxC:1}]},
+  {name:'Gale Drake',  type:'wind', hp:74,atk:28,def:14,spd:24,col:WC.gd,
+   moves:[{name:'Wind Slash',power:52,acc:95,type:'wind',fx:null,fxC:0},{name:'Cyclone',power:60,acc:80,type:'wind',fx:'SLOW',fxC:.35}]}],
+ [{name:'Ember Wyvern',type:'fire', hp:88,atk:30,def:20,spd:19,col:WC.ev,
+   moves:[{name:'Inferno',power:62,acc:88,type:'fire',fx:'BURN',fxC:.3},{name:'Dragon Claw',power:48,acc:100,type:'normal',fx:null,fxC:0},{name:'Roar',power:0,acc:100,type:'normal',fx:'LOWER_ATK',fxC:1}]},
+  {name:'Tide Drake',  type:'water',hp:84,atk:27,def:22,spd:18,col:WC.td,
+   moves:[{name:'Hydro Jet',power:65,acc:85,type:'water',fx:null,fxC:0},{name:'Aqua Tail',power:50,acc:100,type:'water',fx:null,fxC:0},{name:'Soak',power:0,acc:100,type:'water',fx:'LOWER_ATK',fxC:1}]}]
+];
+
+const BOSSES=[
+  {name:'Forest Drake',  type:'earth',  hp:84, atk:22,def:19,spd:14,
+   col:{main:'#4caf50',dark:'#1c5c20',light:'#a5d6a7',wing:'#388e3c',eye:'#ffee00',belly:'#c8e6c9'},
+   moves:[{name:'Vine Crush',power:52,acc:100,type:'earth',fx:null,fxC:0},{name:'Stone Fang',power:62,acc:88,type:'earth',fx:null,fxC:0},{name:'Tail Lash',power:36,acc:100,type:'normal',fx:'LOWER_DEF',fxC:.35}]},
+  {name:'Sea Serpent',   type:'water',  hp:88, atk:25,def:16,spd:24,
+   col:{main:'#039be5',dark:'#01579b',light:'#b3e5fc',wing:'#0277bd',eye:'#ff44ff',belly:'#b3e5fc'},
+   moves:[{name:'Tidal Slam',power:58,acc:90,type:'water',fx:null,fxC:0},{name:'Aqua Fang',power:46,acc:100,type:'water',fx:null,fxC:0},{name:'Whirlpool',power:42,acc:90,type:'water',fx:'SLOW',fxC:.40}]},
+  {name:'Storm Wyvern',  type:'wind',   hp:96, atk:28,def:21,spd:22,
+   col:{main:'#26c6da',dark:'#006064',light:'#b2ebf2',wing:'#00838f',eye:'#fff176',belly:'#b2dfdb'},
+   moves:[{name:'Hurricane',power:65,acc:85,type:'wind',fx:'SLOW',fxC:.35},{name:'Wind Slash',power:52,acc:100,type:'wind',fx:null,fxC:0},{name:'Gale Roar',power:0,acc:100,type:'wind',fx:'LOWER_ATK',fxC:1}]},
+  {name:'Inferno Drake', type:'fire',   hp:104,atk:33,def:22,spd:18,
+   col:{main:'#ef5350',dark:'#b71c1c',light:'#ffcdd2',wing:'#c62828',eye:'#ffff00',belly:'#ff8a80'},
+   moves:[{name:'Eruption',power:72,acc:85,type:'fire',fx:'BURN',fxC:.35},{name:'Fire Fang',power:56,acc:100,type:'fire',fx:'BURN',fxC:.20},{name:'Infernal Roar',power:0,acc:100,type:'normal',fx:'LOWER_DEF',fxC:1}]},
+  {name:'Shadow Dragon', type:'neutral',hp:128,atk:34,def:26,spd:22,
+   col:{main:'#7b1fa2',dark:'#12005e',light:'#ce93d8',wing:'#4a0072',eye:'#ff4444',belly:'#9c4dcc'},
+   moves:[{name:'Dark Pulse',power:70,acc:90,type:'neutral',fx:'LOWER_ATK',fxC:.40},{name:'Shadow Fang',power:58,acc:100,type:'neutral',fx:null,fxC:0},{name:'Void Breath',power:80,acc:80,type:'neutral',fx:'BURN',fxC:.30},{name:'Intimidate',power:0,acc:100,type:'neutral',fx:'LOWER_DEF',fxC:1}]}
+];
+
+// ══════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════
+let S,frame=0,_mc;
+function newState(){return{screen:'title',cracks:0,hatchT:-1,nameShown:false,
+  dragon:{name:'Ember',type:'fire',level:1,hp:70,maxHp:70,atk:18,def:15,spd:12,
+    col:Object.assign({},TC.fire),potions:2,elixirs:0,gold:50},
+  round:0,day:0,acMsg:'',battle:null,village:0,tasksClaimed:new Set(),wildWins:0,npcOpen:-1,travel:null};}
+S=newState();
+
+function initBattle(edef,wild){return{isWild:!!wild,enemyDef:edef,
+  pHp:S.dragon.hp,eHp:edef.hp,pFx:{},eFx:{},
+  phase:'select',animType:'',animT:0,animTMax:0,pShakeX:0,eShakeX:0,fleeTries:0};}
+
+// ══════════════════════════════════════════
+// COMBAT MATH
+// ══════════════════════════════════════════
+function tmult(mt,tt){if(!mt||mt==='normal')return 1;if(!tt||tt==='neutral')return 1;return(CHART[mt]||{})[tt]||1;}
+function calcDmg(atk,def,pow,tm,crit){const b=(atk*pow)/(def*1.8),v=.85+Math.random()*.3,cm=crit?1.75:1;return Math.max(1,Math.floor(b*tm*cm*v));}
+function isCrit(spd){return Math.random()<(.065+spd*.0012);}
+function eSpd(spd,fx){return fx['SLOW']?Math.floor(spd*.5):spd;}
+function fmul(fx,k){return Math.max(.40,1-(fx['LOWER_'+k]||0)*.22);}
+function getMoves(){return[TSIG[S.dragon.type],...UMV];}
+
+function enemyAI(b){
+  const mvs=b.enemyDef.moves,ep=b.eHp/b.enemyDef.hp,pp=b.pHp/S.dragon.maxHp;
+  if(ep<.25)return mvs.reduce((a,m)=>m.power>a.power?m:a);
+  if(pp<.30)return mvs.reduce((a,m)=>m.power>a.power?m:a);
+  const sm=mvs.filter(m=>m.fx&&m.power===0&&!(b.pFx[m.fx]));
+  if(sm.length&&Math.random()<.3)return sm[0];
+  return mvs[Math.floor(Math.random()*mvs.length)];
+}
+
+// ══════════════════════════════════════════
+// DOM HELPERS
+// ══════════════════════════════════════════
+function tcolor(t){return{fire:'#aa2200',water:'#0055aa',wind:'#1a7744',earth:'#775522',neutral:'#443355'}[t]||'#443355';}
+let _prevLog='';
+function setLog(msg){document.getElementById('blp').textContent=_prevLog;document.getElementById('blc').textContent=msg;_prevLog=msg;}
+function setPanels(on){
+  document.getElementById('mpanel').style.pointerEvents=on?'all':'none';
+  document.querySelectorAll('.mbtn').forEach(b=>b.disabled=!on);
+  const p=S.dragon.potions+S.dragon.elixirs;
+  document.getElementById('pot-btn').disabled=!on||p===0;
+}
+function updateHP(){
+  const b=S.battle;if(!b)return;
+  const pp=Math.max(0,b.pHp/S.dragon.maxHp*100),ep=Math.max(0,b.eHp/b.enemyDef.hp*100);
+  document.getElementById('pn').textContent=S.dragon.name;
+  document.getElementById('pb').style.width=pp+'%';
+  document.getElementById('pb').className='hp-in'+(pp<25?' low':pp<50?' mid':'');
+  document.getElementById('pt').textContent=Math.max(0,b.pHp)+'/'+S.dragon.maxHp;
+  const et=b.enemyDef.type,tc=tcolor(et);
+  document.getElementById('en').innerHTML=b.enemyDef.name
+    +(et?` <span style="font-size:7px;padding:1px 3px;border-radius:2px;background:${tc};color:#fff;font-weight:bold;margin-left:3px;">${et.toUpperCase()}</span>`:'');
+  document.getElementById('eb').style.width=ep+'%';
+  document.getElementById('eb').className='hp-in'+(ep<25?' low':ep<50?' mid':'');
+  document.getElementById('et').textContent=Math.max(0,b.eHp)+'/'+b.enemyDef.hp;
+  const ps=Object.entries(b.pFx).filter(([,v])=>v>0).map(([k])=>SIC[k]||'').join(' ');
+  const es=Object.entries(b.eFx).filter(([,v])=>v>0).map(([k])=>SIC[k]||'').join(' ');
+  document.getElementById('ps').textContent=ps;
+  document.getElementById('es').textContent=es;
+  const ic=S.dragon.potions+S.dragon.elixirs;
+  document.getElementById('pot-cnt').textContent='('+ic+')';
+  document.getElementById('pot-btn').disabled=ic===0||b.phase!=='select';
+}
+function updateMoveButtons(){
+  getMoves().forEach((mv,i)=>{
+    const btn=document.getElementById('mv'+i);
+    const tc=mv.type!=='normal'?` <span style="display:inline-block;font-size:7px;padding:1px 3px;border-radius:2px;background:${tcolor(mv.type)};color:#fff;font-weight:bold;margin-left:2px;">${mv.type.toUpperCase()}</span>`:'';
+    btn.innerHTML=`<span class="mn">${mv.icon} ${mv.name}</span><span class="mt">PWR ${mv.power||'—'} · ACC ${mv.acc}%${tc}</span>`;
+  });
+}
+function updateRaising(){
+  const d=S.dragon;
+  document.getElementById('rd').textContent=S.day;
+  document.getElementById('rh').textContent=d.hp+'/'+d.maxHp;
+  document.getElementById('ra').textContent=d.atk;
+  document.getElementById('rdf').textContent=d.def;
+  document.getElementById('rs').textContent=d.spd;
+  document.getElementById('rg').textContent=d.gold;
+  document.getElementById('rp').textContent=d.potions+d.elixirs;
+}
+
+// ══════════════════════════════════════════
+// SCREEN ROUTING
+// ══════════════════════════════════════════
+function setScreen(scr){
+  S.screen=scr;
+  const ib=scr==='battle',ir=scr==='raising',iv=scr==='village';
+  document.getElementById('hp-bars').style.display=ib?'block':'none';
+  document.getElementById('battle-ui').style.display=ib?'block':'none';
+  document.getElementById('raising-ui').style.display=ir?'block':'none';
+  document.getElementById('village-ui').style.display=iv?'block':'none';
+  document.getElementById('village-ui').style.display=(iv&&S.screen==='village')?'block':'none';
+  if(iv){
+    const v=VILLAGES[S.village];
+    document.getElementById('v-name').textContent=v.name;
+    document.getElementById('v-sub').textContent=v.sub;
+    S.npcOpen=-1;
+  }
+  document.getElementById('flee-btn').style.display=(ib&&S.battle&&S.battle.isWild)?'block':'none';
+  if(ib){
+    _prevLog='';
+    document.getElementById('blp').textContent='';
+    const b=S.battle;
+    document.getElementById('blc').textContent=b.isWild
+      ?`A wild ${b.enemyDef.name} appeared!`
+      :`${S.dragon.name} faces ${b.enemyDef.name}!`;
+    updateMoveButtons();updateHP();setPanels(true);
+  }
+  if(ir)updateRaising();
+}
+function showMsg(t,b,cb){_mc=cb;document.getElementById('msg-t').textContent=t;document.getElementById('msg-b').textContent=b;document.getElementById('msg-ov').style.display='block';}
+function closeMsg(){document.getElementById('msg-ov').style.display='none';if(_mc){const c=_mc;_mc=null;c();}}
+
+// ══════════════════════════════════════════
+// TURN ENGINE
+// ══════════════════════════════════════════
+function doStatusTick(who,cb){
+  const b=S.battle;
+  const fx=who==='p'?b.pFx:b.eFx;
+  const mhp=who==='p'?S.dragon.maxHp:b.enemyDef.hp;
+  const nm=who==='p'?S.dragon.name:b.enemyDef.name;
+  let total=0;
+  Object.entries(SDOT).forEach(([k,r])=>{if(fx[k])total+=Math.floor(mhp*r);});
+  if(!total){cb();return;}
+  if(who==='p')b.pHp=Math.max(0,b.pHp-total);
+  else         b.eHp=Math.max(0,b.eHp-total);
+  setLog(`${nm} is hurt by burn! -${total}`);updateHP();
+  setTimeout(cb,850);
+}
+
+function applyFx(mv,targetFx,targetName){
+  if(!mv.fx||!mv.fxC)return'';
+  if(Math.random()>mv.fxC)return'';
+  if(mv.fx==='LOWER_ATK'||mv.fx==='LOWER_DEF'){
+    targetFx[mv.fx]=Math.min(3,(targetFx[mv.fx]||0)+1);
+    return` ${targetName} ${mv.fx.replace('LOWER_','')} dropped!`;
+  }
+  if(!targetFx[mv.fx]){targetFx[mv.fx]=1;return` ${targetName} is ${mv.fx.toLowerCase()}ed!`;}
+  return'';
+}
+
+function doMove(mv,atkAtk,atkSpd,defDef,defType,attackerName,defenderName,targetFx,dealDmg,cb){
+  if(Math.random()*100>mv.acc){setLog(`${attackerName} used ${mv.name}… missed!`);setTimeout(cb,1100);return;}
+  const cr=isCrit(atkSpd);
+  trigAnim(mv.anim,28,()=>{
+    let msg='';
+    if(mv.power>0){
+      const tm=tmult(mv.type,defType);
+      const dmg=calcDmg(atkAtk,defDef,mv.power,tm,cr);
+      dealDmg(dmg);
+      const cs=cr?' ★CRIT!':'';
+      const es=tm>1.2?' Super effective!':tm<0.8?' Not very effective…':'';
+      msg=`${attackerName}: ${mv.name}! ${dmg} dmg!${cs}${es}`;
+    }
+    msg+=applyFx(mv,targetFx,defenderName);
+    if(!msg)msg=`${attackerName} used ${mv.name}!`;
+    setLog(msg);updateHP();setTimeout(cb,1200);
+  });
+}
+
+function pickMove(idx){
+  const b=S.battle;if(b.phase!=='select')return;
+  b.phase='anim';setPanels(false);
+  const mv=getMoves()[idx];
+  const d=S.dragon;
+  const pSpd=eSpd(d.spd,b.pFx),eS=eSpd(b.enemyDef.spd,b.eFx);
+  const pFirst=pSpd>=eS;
+
+  const runPlayer=(next)=>{
+    doStatusTick('p',()=>{
+      if(b.pHp<=0){loseBattle();return;}
+      doMove(mv,
+        d.atk*fmul(b.pFx,'ATK'),d.spd,
+        b.enemyDef.def*fmul(b.eFx,'DEF'),b.enemyDef.type,
+        d.name,b.enemyDef.name,b.eFx,
+        (dmg)=>{b.eHp=Math.max(0,b.eHp-dmg);trigAnim('hit_e',12,()=>{});shake('e',9,200);},
+        ()=>{if(b.eHp<=0){winBattle();return;}next();}
+      );
+    });
+  };
+  const runEnemy=(next)=>{
+    doStatusTick('e',()=>{
+      if(b.eHp<=0){winBattle();return;}
+      const emv=enemyAI(b);
+      doMove(emv,
+        b.enemyDef.atk*fmul(b.eFx,'ATK'),b.enemyDef.spd,
+        d.def*fmul(b.pFx,'DEF'),d.type,
+        b.enemyDef.name,d.name,b.pFx,
+        (dmg)=>{b.pHp=Math.max(0,b.pHp-dmg);trigAnim('hit_p',12,()=>{});shake('p',-9,200);},
+        ()=>{if(b.pHp<=0){loseBattle();return;}next();}
+      );
+    });
+  };
+
+  if(pFirst){
+    runPlayer(()=>{if(b.eHp<=0){winBattle();return;}runEnemy(()=>endTurn());});
+  }else{
+    setLog(`${b.enemyDef.name} strikes first!`);
+    setTimeout(()=>runEnemy(()=>{if(b.pHp<=0){loseBattle();return;}runPlayer(()=>endTurn());}),700);
+  }
+}
+
+function endTurn(){
+  const b=S.battle;if(!b)return;b.phase='select';setPanels(true);updateHP();
+  const ps=eSpd(S.dragon.spd,b.pFx),es2=eSpd(b.enemyDef.spd,b.eFx);
+  if(ps>es2)setLog('⚡ You are faster — choose your move!');
+  else if(es2>ps)setLog('⚡ Enemy is faster — act wisely!');
+  else setLog('Speeds matched — choose your move!');
+}
+
+function usePotion(){
+  const b=S.battle,d=S.dragon;
+  if(b.phase!=='select')return;
+  const total=d.potions+d.elixirs;
+  if(total===0)return;
+  b.phase='anim';setPanels(false);
+  if(d.elixirs>0){d.elixirs--;b.pHp=d.maxHp;setLog(`${d.name} used Elixir! Fully restored!`);}
+  else{d.potions--;b.pHp=Math.min(d.maxHp,b.pHp+60);setLog(`${d.name} used Potion! +60 HP!`);}
+  updateHP();
+  setTimeout(()=>{
+    doStatusTick('e',()=>{
+      if(b.eHp<=0){winBattle();return;}
+      const emv=enemyAI(b);
+      doMove(emv,
+        b.enemyDef.atk*fmul(b.eFx,'ATK'),b.enemyDef.spd,
+        S.dragon.def*fmul(b.pFx,'DEF'),S.dragon.type,
+        b.enemyDef.name,S.dragon.name,b.pFx,
+        (dmg)=>{b.pHp=Math.max(0,b.pHp-dmg);trigAnim('hit_p',12,()=>{});shake('p',-9,200);},
+        ()=>{if(b.pHp<=0){loseBattle();return;}endTurn();}
+      );
+    });
+  },800);
+}
+
+function flee(){
+  const b=S.battle;if(!b.isWild||b.phase!=='select')return;
+  b.fleeTries++;b.phase='anim';setPanels(false);
+  const ps=eSpd(S.dragon.spd,b.pFx),es2=eSpd(b.enemyDef.spd,b.eFx);
+  const chance=Math.min(.9,.38+(ps-es2)*.025+b.fleeTries*.14);
+  if(Math.random()<chance){
+    setLog('Got away safely!');
+    setTimeout(()=>{S.acMsg=`Fled from ${b.enemyDef.name}!`;S.battle=null;setScreen('raising');},1300);
+  }else{
+    setLog(`Couldn't escape! ${b.enemyDef.name} attacks!`);
+    const emv=enemyAI(b);
+    setTimeout(()=>doMove(emv,
+      b.enemyDef.atk*fmul(b.eFx,'ATK'),b.enemyDef.spd,
+      S.dragon.def*fmul(b.pFx,'DEF'),S.dragon.type,
+      b.enemyDef.name,S.dragon.name,b.pFx,
+      (dmg)=>{b.pHp=Math.max(0,b.pHp-dmg);trigAnim('hit_p',12,()=>{});shake('p',-9,200);},
+      ()=>{if(b.pHp<=0){loseBattle();return;}endTurn();}
+    ),900);
+  }
+}
+
+// ══════════════════════════════════════════
+// WIN / LOSE
+// ══════════════════════════════════════════
+function winBattle(){
+  const b=S.battle;
+  if(b.isWild){winWild();return;}
+  setLog(`${b.enemyDef.name} defeated! ${S.dragon.name} wins!`);setPanels(false);
+  setTimeout(()=>{
+    const d=S.dragon,gold=45+S.round*18;
+    d.level++;d.atk+=6;d.def+=4;d.spd+=3;d.maxHp+=20;
+    d.hp=Math.min(d.maxHp,Math.floor(b.pHp+d.maxHp*.5));
+    d.gold+=gold;S.round++;
+    if(S.round>=BOSSES.length){S.battle=null;setScreen('victory');return;}
+    S.day=0;S.acMsg='';
+    const nextVillage=S.round-1;
+    showMsg('Victory!',`${d.name} is now Level ${d.level}!\n\nATK +6 · DEF +4 · SPD +3 · MaxHP +20\n+${gold}🪙 gold · HP partially restored.\n\nA village lies ahead on the road...`,()=>{S.battle=null;S.village=nextVillage;travelTo(nextVillage);});
+  },1800);
+}
+function loseBattle(){
+  const b=S.battle;
+  if(b.isWild){loseWild();return;}
+  setLog(`${S.dragon.name} has fallen…`);setPanels(false);
+  setTimeout(()=>setScreen('gameover'),2200);
+}
+function winWild(){
+  const b=S.battle;
+  S.wildWins++;
+  const gold=12+Math.floor(Math.random()*20);
+  S.dragon.gold+=gold;
+  const opts=['atk','def','spd','maxHp'],pick=opts[Math.floor(Math.random()*opts.length)],boost=pick==='maxHp'?10:2;
+  S.dragon[pick]+=boost;
+  if(pick==='maxHp')S.dragon.hp=Math.min(S.dragon.maxHp,S.dragon.hp+8);
+  const sn={atk:'ATK',def:'DEF',spd:'SPD',maxHp:'MaxHP'}[pick];
+  setLog(`${b.enemyDef.name} defeated! +${gold}🪙 · +${boost} ${sn}!`);
+  setTimeout(()=>{S.acMsg=`Wild win! +${gold}g · +${boost} ${sn}`;S.battle=null;setScreen('raising');},2000);
+}
+function loseWild(){
+  const b=S.battle;
+  S.dragon.hp=Math.max(1,Math.floor(S.dragon.maxHp*.22));
+  setLog(`${S.dragon.name} was overwhelmed and fled!`);
+  setTimeout(()=>{S.acMsg=`Lost to ${b.enemyDef.name}! HP fell to 22%!`;S.battle=null;setScreen('raising');},2000);
+}
+
+// ══════════════════════════════════════════
+// RAISING
+// ══════════════════════════════════════════
+function act(type){
+  if(S.day>=7)return;
+  S.day++;
+  const d=S.dragon;
+  if(type==='feed')   {d.maxHp+=12;d.hp=Math.min(d.hp+8,d.maxHp);S.acMsg=`${d.name} feasted! MaxHP +12!`;}
+  else if(type==='train') {d.atk+=5;d.def+=4;S.acMsg=`${d.name} trained hard! ATK+5 DEF+4!`;}
+  else if(type==='sprint'){d.spd+=6;S.acMsg=`${d.name} sprinted! SPD+6!`;}
+  else if(type==='rest')  {d.hp=d.maxHp;S.acMsg=`${d.name} slept! Fully healed!`;}
+  else if(type==='explore'){exploreAction();return;}
+  checkDay();
+}
+function exploreAction(){
+  const d=S.dragon,roll=Math.random();
+  if(roll<.55){
+    const pool=WPOOLS[Math.min(S.round,WPOOLS.length-1)];
+    const e=pool[Math.floor(Math.random()*pool.length)];
+    showMsg('Wild Encounter!',`A wild ${e.name} appeared!\n${TI[e.type]||''} ${e.type.toUpperCase()}\nHP ${e.hp} · ATK ${e.atk} · SPD ${e.spd}`,
+      ()=>{S.battle=initBattle(e,true);setScreen('battle');});
+  }else if(roll<.78){
+    if(Math.random()<.60){d.potions++;S.acMsg='Explored! Found a Potion!';}
+    else{d.elixirs++;S.acMsg='Explored! Found an Elixir!';}
+    checkDay();
+  }else if(roll<.88){
+    const gold=8+Math.floor(Math.random()*14);d.gold+=gold;S.acMsg=`Explored! Found ${gold}🪙!`;checkDay();
+  }else{
+    const opts=['atk','def','spd'];const p=opts[Math.floor(Math.random()*opts.length)];d[p]+=1;
+    S.acMsg=`Peaceful exploration… ${p.toUpperCase()}+1`;checkDay();
+  }
+}
+function checkDay(){
+  updateRaising();
+  if(S.day>=7){
+    const boss=BOSSES[S.round];
+    setTimeout(()=>showMsg('The Challenger Arrives!',
+      `${boss.name} stands before you!\n${TI[boss.type]||''} ${boss.type.toUpperCase()} type\nHP ${boss.hp} · ATK ${boss.atk} · DEF ${boss.def} · SPD ${boss.spd}\n\nPrepare ${S.dragon.name}!`,
+      ()=>{S.battle=initBattle(boss,false);setScreen('battle');}),800);
+  }
+}
+function openShop(){document.getElementById('sg-val').textContent=S.dragon.gold;document.getElementById('shop-ov').style.display='block';}
+function closeShop(){document.getElementById('shop-ov').style.display='none';}
+function buyItem(type,cost){
+  if(S.dragon.gold<cost)return;
+  S.dragon.gold-=cost;
+  if(type==='potion')S.dragon.potions++;else S.dragon.elixirs++;
+  document.getElementById('sg-val').textContent=S.dragon.gold;updateRaising();
+}
+
+// ══════════════════════════════════════════
+// TYPE SELECTION & NAMING
+// ══════════════════════════════════════════
+let _st='fire';
+function selType(t){
+  _st=t;
+  document.querySelectorAll('.tbtn').forEach(b=>b.classList.remove('active'));
+  const btn=document.querySelector('.tbtn.'+t);if(btn)btn.classList.add('active');
+}
+function setName(){
+  const v=document.getElementById('nmin').value.trim()||'Ember';
+  S.dragon.name=v;S.dragon.type=_st;S.dragon.col=Object.assign({},TC[_st]);
+  document.getElementById('name-ov').style.display='none';
+  S.village=0;
+  travelTo(0);
+}
+
+// ══════════════════════════════════════════
+// ANIMATION HELPERS
+// ══════════════════════════════════════════
+function trigAnim(t,d,cb){const b=S.battle;if(!b)return;b.animType=t;b.animT=d;b.animTMax=d;setTimeout(cb,d*16+70);}
+function shake(w,a,d){const b=S.battle;if(!b)return;if(w==='p')b.pShakeX=a;else b.eShakeX=a;setTimeout(()=>{if(b){if(w==='p')b.pShakeX=0;else b.eShakeX=0;}},d);}
+
+// ══════════════════════════════════════════
+// CANVAS RENDERING
+// ══════════════════════════════════════════
+
+// TITLE MYTHOLOGY QUOTES (rotate every 8 seconds)
+const TITLE_QUOTES=[
+  {q:"And there appeared a great red dragon having seven heads and ten horns",a:"Revelation 12:3, King James Bible, 1611"},
+  {q:"When above the heavens had not yet been named naught but Tiamat she who bore them all",a:"Enuma Elish, Babylon, circa 1800 BCE"},
+  {q:"He slew the Dragon lying on the mountain and the waters glided downward to the ocean",a:"Rigveda Book I, India, circa 1500 BCE"},
+  {q:"The dragon is the chief of the scaly creatures. In spring it ascends to the sky",a:"Shuowen Jiezi, Xu Shen, China, circa 100 CE"},
+  {q:"From his shoulders grew a hundred heads of a snake a fearful dragon with dark flickering tongues",a:"Hesiod, Theogony, Greece, circa 700 BCE"},
+  {q:"Then the dragon began to belch out flames and burn bright homesteads for the vile sky-winger would leave nothing alive",a:"Beowulf, Old English, circa 700-1000 CE"},
+  {q:"The red dragon signifies the people of this land. What is buried will rise again",a:"Geoffrey of Monmouth, Historia Regum Britanniae, circa 1136 CE"}
+];
+const STARS=Array.from({length:65},(_,i)=>({x:(i*173+37)%W,y:(i*113+19)%(H*.62),r:i%4===0?1.3:.8,ph:i*.7}));
+function drawBg(c1,c2){const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,c1||'#0a0a1e');g.addColorStop(1,c2||'#12103a');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);}
+function drawStars(a){ctx.save();STARS.forEach(s=>{const f=.5+.5*Math.sin(frame*.04+s.ph);ctx.globalAlpha=f*(a||.75);ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fill();});ctx.restore();}
+function drawMoon(x,y,r,col,shad){
+  const gw=ctx.createRadialGradient(x,y,r*.3,x,y,r*3);gw.addColorStop(0,'rgba(220,200,80,.12)');gw.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle=gw;ctx.fillRect(x-r*3,y-r*3,r*6,r*6);
+  ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=col||'#f5e88a';ctx.fill();
+  ctx.beginPath();ctx.arc(x+r*.4,y-r*.15,r*.82,0,Math.PI*2);ctx.fillStyle=shad||'#0d0a1e';ctx.fill();
+}
+function drawGround(c1,c2){
+  const g=ctx.createLinearGradient(0,H*.56,0,H);g.addColorStop(0,c1||'#151e3a');g.addColorStop(1,c2||'#0a1020');
+  ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(0,H*.62);ctx.bezierCurveTo(W*.25,H*.56,W*.6,H*.66,W,H*.60);ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.closePath();ctx.fill();
+}
+
+// EGG
+function drawEgg(cx,cy,cracks){
+  const sh=cracks>0?Math.sin(frame*.5)*cracks*1.8:0;ctx.save();ctx.translate(cx+sh,cy);
+  if(cracks>=3){const p=.15+.1*Math.sin(frame*.12);const g=ctx.createRadialGradient(0,0,10,0,0,60);g.addColorStop(0,`rgba(255,120,40,${p})`);g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(-60,-60,120,120);}
+  const eg=ctx.createRadialGradient(-9,-14,4,0,0,40);eg.addColorStop(0,'#f0e4c0');eg.addColorStop(.65,'#cdb888');eg.addColorStop(1,'#9a7848');
+  ctx.beginPath();ctx.ellipse(0,0,33,44,0,0,Math.PI*2);ctx.fillStyle=eg;ctx.fill();ctx.strokeStyle='#705030';ctx.lineWidth=2;ctx.stroke();
+  [[-9,-16,7,4.5,.4],[13,4,5.5,3.5,.7],[-5,20,8,5,.2],[19,-7,4,3,.5]].forEach(([x,y,rx,ry,rot])=>{ctx.beginPath();ctx.ellipse(x,y,rx,ry,rot,0,Math.PI*2);ctx.fillStyle='rgba(90,55,20,.22)';ctx.fill();});
+  ctx.beginPath();ctx.ellipse(-11,-16,9,6,.6,0,Math.PI*2);ctx.fillStyle='rgba(255,255,255,.18)';ctx.fill();
+  ctx.strokeStyle='#5a3010';ctx.lineCap='round';ctx.lineWidth=1.8;
+  const cp=[[[0,-22],[-4,-10],[3,0]],[[3,0],[16,6],[-9,11]],[[-9,11],[-20,23],[16,6],[22,20]],[[-20,23],[-12,38],[22,20],[15,36]]];
+  for(let l=0;l<Math.min(cracks,cp.length);l++){const pts=cp[l];ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i][0],pts[i][1]);ctx.stroke();}
+  if(cracks>=3){ctx.save();ctx.globalAlpha=.35+.2*Math.sin(frame*.15);ctx.shadowColor='#ff7722';ctx.shadowBlur=18;ctx.strokeStyle='#ff8833';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(-4,-10);ctx.lineTo(3,0);ctx.lineTo(16,6);ctx.stroke();ctx.restore();}
+  ctx.restore();
+}
+
+// DRAGON SPRITE
+function drawDragon(cx,cy,scl,col,dir,baby){
+  ctx.save();ctx.translate(cx,cy);if(dir==='left')ctx.scale(-1,1);ctx.scale(scl,scl);
+  const bW=baby?16:26,bH=baby?12:18;
+  // tail
+  ctx.beginPath();ctx.moveTo(-bW+4,bH*.2);ctx.quadraticCurveTo(-bW-22,bH+8,-bW-14,bH+28);ctx.quadraticCurveTo(-bW-4,bH+38,-bW+8,bH+28);
+  ctx.strokeStyle=col.dark;ctx.lineWidth=baby?7:11;ctx.lineCap='round';ctx.stroke();ctx.strokeStyle=col.main;ctx.lineWidth=baby?5:8;ctx.stroke();
+  ctx.beginPath();ctx.moveTo(-bW+4,bH+24);ctx.lineTo(-bW+10,bH+19);ctx.lineTo(-bW+16,bH+24);ctx.lineTo(-bW+10,bH+30);ctx.closePath();ctx.fillStyle=col.dark;ctx.fill();
+  // wing
+  const wx1=-bW*.2,wy1=-bH*.55,wx2=baby?-bW*.3:bW*.1,wy2=baby?-bH-18:-bH-36,wx3=baby?bW*.5:bW*.7,wy3=baby?-bH-22:-bH-42,wx4=baby?bW*.4:bW*.5,wy4=baby?-bH*.3:-bH*.2;
+  ctx.beginPath();ctx.moveTo(wx1,wy1);ctx.quadraticCurveTo(wx2,wy2,wx3,wy3);ctx.quadraticCurveTo(wx4+10,wy4-10,wx4,wy4);ctx.closePath();
+  ctx.fillStyle=col.wing;ctx.globalAlpha=.82;ctx.fill();ctx.strokeStyle=col.dark;ctx.lineWidth=1.5;ctx.stroke();
+  ctx.globalAlpha=.42;[[wx1,wy1,wx3*.6,wy3*.7],[wx1+5,wy1,wx3*.8,wy3*.8]].forEach(([x1,y1,x2,y2])=>{ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.strokeStyle=col.dark;ctx.lineWidth=1;ctx.stroke();});ctx.globalAlpha=1;
+  // body
+  ctx.beginPath();ctx.ellipse(0,0,bW,bH,0,0,Math.PI*2);ctx.fillStyle=col.main;ctx.fill();ctx.strokeStyle=col.dark;ctx.lineWidth=2;ctx.stroke();
+  ctx.beginPath();ctx.ellipse(bW*.08,bH*.32,bW*.5,bH*.52,0,0,Math.PI*2);ctx.fillStyle=col.belly||col.light;ctx.globalAlpha=.55;ctx.fill();ctx.globalAlpha=1;
+  // neck
+  const nX=bW-3;ctx.beginPath();ctx.moveTo(nX,-bH*.5);ctx.quadraticCurveTo(nX+10,-bH*1.1,nX+18,-bH*1.5);ctx.strokeStyle=col.main;ctx.lineWidth=baby?11:17;ctx.lineCap='round';ctx.stroke();ctx.strokeStyle=col.dark;ctx.lineWidth=baby?8:13;ctx.stroke();
+  // head
+  const hX=nX+20,hY=-bH*1.6,hR=baby?13:17;
+  ctx.beginPath();ctx.ellipse(hX,hY,hR,hR*.86,.15,0,Math.PI*2);ctx.fillStyle=col.main;ctx.fill();ctx.strokeStyle=col.dark;ctx.lineWidth=2;ctx.stroke();
+  ctx.beginPath();ctx.ellipse(hX+hR*.72,hY+3,hR*.5,hR*.38,0,0,Math.PI*2);ctx.fillStyle=col.light||col.main;ctx.fill();ctx.strokeStyle=col.dark;ctx.lineWidth=1.5;ctx.stroke();
+  ctx.fillStyle=col.dark;[hY,hY+5].forEach(ny=>{ctx.beginPath();ctx.ellipse(hX+hR*1.08,ny,2,1.5,.3,0,Math.PI*2);ctx.fill();});
+  // eye
+  const eX=hX+3,eY=hY-5;ctx.beginPath();ctx.arc(eX,eY,baby?5:6,0,Math.PI*2);ctx.fillStyle='#fff';ctx.fill();
+  ctx.beginPath();ctx.arc(eX+1,eY,baby?3.5:4.5,0,Math.PI*2);ctx.fillStyle=col.eye||'#ffe040';ctx.fill();
+  ctx.beginPath();ctx.ellipse(eX+1.5,eY,baby?1.5:2,baby?3:3.8,0,0,Math.PI*2);ctx.fillStyle='#111';ctx.fill();
+  ctx.beginPath();ctx.arc(eX,eY-1.5,1,0,Math.PI*2);ctx.fillStyle='rgba(255,255,255,.9)';ctx.fill();
+  // horns
+  if(!baby){[[-4,-2,-9,-22],[6,-2,-3,-22]].forEach(([dx,dy,tx,ty])=>{ctx.beginPath();ctx.moveTo(hX+dx,hY+dy);ctx.lineTo(hX+dx+tx,hY+dy+ty);ctx.strokeStyle=col.dark;ctx.lineWidth=4;ctx.lineCap='round';ctx.stroke();ctx.strokeStyle=col.light||col.main;ctx.lineWidth=2;ctx.stroke();});}
+  else{[hX-3,hX+7].forEach(hx=>{ctx.beginPath();ctx.arc(hx,hY-hR+2,3,0,Math.PI*2);ctx.fillStyle=col.dark;ctx.fill();});}
+  // legs
+  (baby?[[-3,bH,1,bH+14],[bW*.35,bH,bW*.5,bH+14]]:[[-12,bH,-6,bH+20],[bW*.3,bH,bW*.45,bH+20]]).forEach(([x1,y1,x2,y2])=>{
+    ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.strokeStyle=col.dark;ctx.lineWidth=baby?6:9;ctx.lineCap='round';ctx.stroke();
+    ctx.beginPath();ctx.arc(x2,y2,baby?3:4.5,0,Math.PI*2);ctx.fillStyle=col.light||col.main;ctx.fill();ctx.strokeStyle=col.dark;ctx.lineWidth=1;ctx.stroke();
+  });
+  ctx.restore();
+}
+
+// EFFECTS
+function drawFire(fx,fy,t){const p=Math.min(t/28,1);for(let i=0;i<18;i++){const px=fx+p*185-i*12+Math.sin(i*1.5+frame*.4)*8,py=fy+Math.sin(i*.9+frame*.3)*7,r=Math.max(.5,(16-i)*1.3*(1-p*.4));ctx.beginPath();ctx.arc(px,py,r,0,Math.PI*2);ctx.fillStyle=i<5?'rgba(255,255,120,.85)':i<11?'rgba(255,110,20,.7)':'rgba(200,40,0,.5)';ctx.fill();}}
+function drawWater(fx,fy,t){const p=Math.min(t/28,1);for(let i=0;i<16;i++){const px=fx+p*185-i*13+Math.sin(i*1.2+frame*.3)*7,py=fy+Math.cos(i*.8+frame*.2)*9,r=Math.max(.5,(14-i)*1.2*(1-p*.3));ctx.beginPath();ctx.arc(px,py,r,0,Math.PI*2);ctx.fillStyle=i<5?'rgba(120,220,255,.9)':i<11?'rgba(30,140,255,.7)':'rgba(0,80,200,.5)';ctx.fill();}}
+function drawEarthFX(fx,fy,t){const p=Math.min(t/28,1);for(let i=0;i<12;i++){const ang=(i/12)*Math.PI*2,d=p*80+i*5,px=fx+Math.cos(ang)*d+Math.sin(frame*.3)*5,py=fy+Math.sin(ang)*d*.4,r=Math.max(.5,8-p*5);ctx.beginPath();ctx.arc(px,py,r,0,Math.PI*2);ctx.fillStyle=i%3===0?'rgba(180,140,60,.9)':'rgba(120,80,30,.7)';ctx.fill();}}
+function drawWind(fx,fy,t){const a=Math.max(0,1-t/26);ctx.save();ctx.globalAlpha=a*.8;for(let i=0;i<7;i++){const p=Math.min(t/26,1),px=fx+p*168+i*22,py=fy+Math.sin(i+frame*.15)*13;ctx.beginPath();ctx.arc(px,py,7-p*4,0,Math.PI*2);ctx.fillStyle=`rgba(100,230,180,${.7-i*.08})`;ctx.fill();}ctx.restore();}
+function drawClaw(x,y,t){const a=Math.max(0,1-t/18);ctx.save();ctx.translate(x,y);ctx.globalAlpha=a;ctx.strokeStyle='rgba(255,255,220,.9)';ctx.lineWidth=3;ctx.lineCap='round';[[-18,-24,4,20],[-6,-26,8,18],[6,-22,18,22]].forEach(([x1,y1,x2,y2])=>{ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();});ctx.restore();}
+function drawRoar(x,y,t){const a=Math.max(0,1-t/22);ctx.save();ctx.globalAlpha=a;for(let i=1;i<=4;i++){const r=i*22*(t/22)+8;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.strokeStyle=`rgba(255,200,50,${.55/i})`;ctx.lineWidth=3;ctx.stroke();}ctx.restore();}
+function drawHit(x,y,t,col){const a=Math.max(0,1-t/14);ctx.save();ctx.globalAlpha=a;for(let i=0;i<10;i++){const ang=(i/10)*Math.PI*2,d=(t/14)*32;ctx.beginPath();ctx.arc(x+Math.cos(ang)*d,y+Math.sin(ang)*d,4,0,Math.PI*2);ctx.fillStyle=col||'#ff4444';ctx.fill();}ctx.restore();}
+
+// ══════════════════════════════════════════
+// SCREENS
+// ══════════════════════════════════════════
+function screenTitle(){
+  drawBg('#08061a','#100820');drawStars();drawMoon(W*.78,H*.18,22);drawGround('#141e3a','#0a1020');
+  const tg=ctx.createRadialGradient(W/2,55,5,W/2,55,160);tg.addColorStop(0,'rgba(180,130,20,.16)');tg.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=tg;ctx.fillRect(W/2-160,0,320,120);
+  ctx.textAlign='center';ctx.save();ctx.shadowColor='#c8a84b';ctx.shadowBlur=24;ctx.fillStyle='#f0d050';ctx.font='bold 38px "Cinzel Decorative",serif';ctx.fillText('DRAGON EGG',W/2,68);ctx.restore();
+  ctx.fillStyle='#c8a84b';ctx.font='13px "Cinzel",serif';ctx.fillText('Rise of the Dragon',W/2,92);
+  ctx.strokeStyle='#7a5c10';ctx.lineWidth=1;[[W*.08,102,W*.35,102],[W*.65,102,W*.92,102]].forEach(([x1,y1,x2,y2])=>{ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();});
+  drawEgg(W/2,H*.52,0);
+  // rotating mythology quote at bottom of title
+  const qi=Math.floor(frame/420)%TITLE_QUOTES.length;
+  const tq=TITLE_QUOTES[qi];
+  const qa=(frame%420)/420,qFade=qa<.12?qa/.12:qa>.88?(1-qa)/.12:1;
+  ctx.save();ctx.globalAlpha=qFade*.68;
+  ctx.fillStyle='#9a7838';ctx.font='italic 9.5px "IM Fell English",serif';
+  const maxQW=W*.75;
+  if(ctx.measureText(tq.q).width>maxQW){
+    const words=tq.q.split(' ');let ln='';const lines2=[];
+    words.forEach(w=>{const t2=ln?ln+' '+w:w;if(ctx.measureText(t2).width>maxQW&&ln){lines2.push(ln);ln=w;}else ln=t2;});
+    if(ln)lines2.push(ln);
+    const qBase=H*.77;
+    lines2.forEach((l,i)=>ctx.fillText(l,W/2,qBase+i*13));
+    ctx.globalAlpha=qFade*.4;ctx.fillStyle='#6a5025';ctx.font='8px "Cinzel",serif';
+    ctx.fillText('\u2014  '+tq.a+'  \u2014',W/2,qBase+lines2.length*13+5);
+  }else{
+    ctx.fillText(tq.q,W/2,H*.79);
+    ctx.globalAlpha=qFade*.4;ctx.fillStyle='#6a5025';ctx.font='8px "Cinzel",serif';
+    ctx.fillText('\u2014  '+tq.a+'  \u2014',W/2,H*.79+13);
+  }
+  ctx.restore();
+  if(Math.floor(frame/45)%2===0){ctx.fillStyle='rgba(245,230,200,.8)';ctx.font='12px "Cinzel",serif';ctx.fillText('\u2014 Click to Begin \u2014',W/2,H-12);}
+}
+
+function screenEgg(){
+  drawBg('#080620','#140a28');drawStars();drawMoon(W*.8,H*.16,20,'#f5e88a','#100a20');drawGround('#16203a','#0c1020');
+  ctx.textAlign='center';ctx.fillStyle='#d4b86a';ctx.font='italic 13px "IM Fell English",serif';ctx.fillText('Something stirs within… tap the egg to help it hatch!',W/2,36);
+  drawEgg(W/2,H*.5,S.cracks);
+  for(let i=0;i<5;i++){ctx.beginPath();ctx.arc(W/2-40+i*20,H-38,5,0,Math.PI*2);ctx.fillStyle=i<S.cracks?'#c8a84b':'#2a2040';ctx.fill();ctx.strokeStyle='#7a5c10';ctx.lineWidth=1.5;ctx.stroke();}
+  ctx.fillStyle='#7a5c30';ctx.font='10px "Cinzel",serif';ctx.fillText('CRACKS',W/2,H-22);
+}
+
+function screenHatching(){
+  drawBg('#080620','#140a28');drawStars();drawGround('#16203a','#0c1020');
+  const t=S.hatchT;
+  if(t<28){
+    ctx.save();ctx.translate(W/2,H*.5);const p=t/28;
+    [[-1.2,-.8],[1,-.7],[-.5,-1.3],[.9,-1.1],[0,1],[-1.1,.9],[1.1,.7]].forEach(([dx,dy],i)=>{
+      ctx.save();ctx.translate(dx*p*70,dy*p*55-p*15);ctx.rotate(p*dx*1.8);ctx.globalAlpha=Math.max(0,1-p*1.2);
+      const eg=ctx.createRadialGradient(-3,-5,2,0,0,14);eg.addColorStop(0,'#f0e4c0');eg.addColorStop(1,'#9a7848');
+      ctx.beginPath();ctx.ellipse(0,0,11-i,13-i,0,0,Math.PI*2);ctx.fillStyle=eg;ctx.fill();ctx.restore();
+    });
+    ctx.restore();ctx.fillStyle=`rgba(255,180,80,${(1-p)*.55})`;ctx.fillRect(0,0,W,H);
+  }else{
+    const p=Math.min((t-28)/45,1),ease=1-(1-p)*(1-p),bob=Math.sin(frame*.06)*3;
+    ctx.globalAlpha=Math.min(p*2,1);drawDragon(W/2-10,H*.52+(1-ease)*80+bob,1.05,S.dragon.col,'right',true);ctx.globalAlpha=1;
+    if(p>.55){const al=Math.min((p-.55)*2.5,1);ctx.save();ctx.globalAlpha=al;ctx.textAlign='center';ctx.shadowColor='#c8a84b';ctx.shadowBlur=15;ctx.fillStyle='#f0d050';ctx.font='bold 20px "Cinzel Decorative",serif';ctx.fillText('A Dragon is Born!',W/2,52);ctx.restore();}
+  }
+  S.hatchT++;
+  if(S.hatchT===73&&!S.nameShown){
+    S.nameShown=true;selType('fire');
+    document.querySelector('.tbtn.fire').classList.add('active');
+    document.getElementById('name-ov').style.display='block';
+    document.getElementById('nmin').focus();document.getElementById('nmin').select();
+  }
+}
+
+function screenRaising(){
+  drawBg('#06091a','#10142a');drawStars(.6);drawMoon(W*.82,H*.14,18,'#f5e88a','#060918');drawGround('#162a18','#0a1610');
+  ctx.textAlign='center';
+  ctx.fillStyle='#c8a84b';ctx.font='bold 15px "Cinzel Decorative",serif';ctx.fillText(S.dragon.name,W/2,32);
+  ctx.fillStyle='#8a6a28';ctx.font='10px "Cinzel",serif';
+  ctx.fillText(`${TI[S.dragon.type]||''} ${S.dragon.type.toUpperCase()}  ·  Lv ${S.dragon.level}  ·  Battle ${S.round+1}/${BOSSES.length}`,W/2,50);
+  const growScl=.88+(S.day/7)*.30,isBaby=S.dragon.level<=2,bob=Math.sin(frame*.06)*4;
+  drawDragon(W/2-15,H*.49+bob,growScl,S.dragon.col,'right',isBaby);
+  if(S.round<BOSSES.length){
+    const boss=BOSSES[S.round];ctx.fillStyle='rgba(200,168,75,.5)';ctx.font='9px "Cinzel",serif';
+    ctx.fillText(`Next: ${boss.name} ${TI[boss.type]||''}  ·  Day ${S.day}/7`,W/2,H*.24);
+  }
+  if(S.acMsg){ctx.fillStyle='#6ecdc8';ctx.font='italic 12px "IM Fell English",serif';ctx.fillText(S.acMsg,W/2,H*.30);}
+}
+
+function screenBattle(){
+  if(!S.battle)return;
+  const sg=ctx.createLinearGradient(0,0,0,H*.62);sg.addColorStop(0,'#080318');sg.addColorStop(1,'#1c0630');
+  ctx.fillStyle=sg;ctx.fillRect(0,0,W,H*.62);
+  drawStars(.7);drawMoon(W*.82,H*.14,21,'#cc3322','#100218');
+  const fg=ctx.createLinearGradient(0,H*.56,0,H);fg.addColorStop(0,'#28103c');fg.addColorStop(1,'#0c0518');
+  ctx.fillStyle=fg;ctx.fillRect(0,H*.60,W,H*.40);
+  ctx.save();ctx.beginPath();ctx.ellipse(W/2,H*.62,185,13,0,0,Math.PI*2);ctx.strokeStyle='rgba(122,92,16,.32)';ctx.lineWidth=2;ctx.stroke();ctx.restore();
+  const b=S.battle,pX=W*.27+b.pShakeX,pY=H*.56,eX=W*.73+b.eShakeX,eY=H*.50;
+  const isBaby=S.dragon.level<=1;
+  // status glow overlays
+  if(b.pFx['BURN']){ctx.save();ctx.globalAlpha=.18+.1*Math.sin(frame*.2);ctx.fillStyle='#ff6600';ctx.beginPath();ctx.ellipse(pX,pY-10,30,38,0,0,Math.PI*2);ctx.fill();ctx.restore();}
+  if(b.eFx['BURN']){ctx.save();ctx.globalAlpha=.18+.1*Math.sin(frame*.2+1);ctx.fillStyle='#ff6600';ctx.beginPath();ctx.ellipse(eX,eY-10,30,38,0,0,Math.PI*2);ctx.fill();ctx.restore();}
+  if(b.pFx['SLOW']){ctx.save();ctx.globalAlpha=.22;ctx.fillStyle='#88aaff';ctx.beginPath();ctx.ellipse(pX,pY-10,28,35,0,0,Math.PI*2);ctx.fill();ctx.restore();}
+  if(b.eFx['SLOW']){ctx.save();ctx.globalAlpha=.22;ctx.fillStyle='#88aaff';ctx.beginPath();ctx.ellipse(eX,eY-10,28,35,0,0,Math.PI*2);ctx.fill();ctx.restore();}
+  drawDragon(pX,pY,1.1,S.dragon.col,'right',isBaby);
+  if(b.enemyDef)drawDragon(eX,eY,1.0,b.enemyDef.col,'left',false);
+  // type labels
+  ctx.textAlign='center';ctx.font='bold 9px "Cinzel",serif';
+  const ptc=TC[S.dragon.type]||TC.fire;ctx.fillStyle=ptc.main;ctx.globalAlpha=.75;ctx.fillText((TI[S.dragon.type]||'')+' '+S.dragon.type.toUpperCase(),pX,pY+52);
+  if(b.enemyDef){const etc=TC[b.enemyDef.type]||{main:'#9966cc'};ctx.fillStyle=etc.main;ctx.fillText((TI[b.enemyDef.type]||'')+' '+b.enemyDef.type.toUpperCase(),eX,eY+52);}
+  ctx.globalAlpha=1;
+  // effects
+  const at=b.animType,at_=b.animT;
+  if(at==='fire'     &&at_>0)drawFire(pX+35,pY-28,b.animTMax-at_);
+  if(at==='water'    &&at_>0)drawWater(pX+35,pY-28,b.animTMax-at_);
+  if(at==='wind'     &&at_>0)drawWind(pX+35,pY-28,b.animTMax-at_);
+  if(at==='earth'    &&at_>0)drawEarthFX(W/2,pY-20,b.animTMax-at_);
+  if(at==='claw'     &&at_>0)drawClaw(eX,eY-22,b.animTMax-at_);
+  if(at==='roar'     &&at_>0)drawRoar(pX,pY-35,b.animTMax-at_);
+  if(at==='enemy_atk'&&at_>0)drawClaw(pX+8,pY-12,b.animTMax-at_);
+  if(at==='hit_e'    &&at_>0)drawHit(eX,eY-22,b.animTMax-at_);
+  if(at==='hit_p'    &&at_>0)drawHit(pX,pY-18,b.animTMax-at_,'#ff6644');
+  // UI text
+  ctx.textAlign='center';ctx.fillStyle='rgba(200,168,75,.6)';ctx.font='9.5px "Cinzel",serif';
+  const lbl=b.isWild?`WILD · ${S.dragon.name} vs ${b.enemyDef?.name}`:`BOSS BATTLE ${S.round}/${BOSSES.length} · ${S.dragon.name} vs ${b.enemyDef?.name}`;
+  ctx.fillText(lbl,W/2,H*.24);ctx.globalAlpha=1;
+  if(b.phase==='select'&&b.enemyDef){
+    const ps=eSpd(S.dragon.spd,b.pFx),es2=eSpd(b.enemyDef.spd,b.eFx);
+    ctx.font='9px "Cinzel",serif';ctx.fillStyle=ps>=es2?'#66ff88':'#ff6644';
+    ctx.fillText(ps>=es2?'⚡ You strike first':'⚡ Enemy strikes first',W/2,H*.29);
+  }
+  updateHP();
+}
+
+function screenVictory(){
+  drawBg('#060a18','#0c1830');drawStars();drawMoon(W*.78,H*.18,22,'#f5e88a','#060a18');drawGround('#14281a','#081008');
+  const vg=ctx.createRadialGradient(W/2,H*.42,10,W/2,H*.42,180);vg.addColorStop(0,'rgba(200,168,30,.22)');vg.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
+  ctx.textAlign='center';ctx.save();ctx.shadowColor='#c8a84b';ctx.shadowBlur=24;ctx.fillStyle='#f0d040';ctx.font='bold 30px "Cinzel Decorative",serif';ctx.fillText('VICTORY!',W/2,65);ctx.restore();
+  ctx.fillStyle='#f0ddb8';ctx.font='italic 13px "IM Fell English",serif';ctx.fillText(`${S.dragon.name} has conquered all challengers!`,W/2,92);
+  ctx.fillStyle='#c8a84b';ctx.font='11px "Cinzel",serif';ctx.fillText(`Level ${S.dragon.level}  ·  ATK ${S.dragon.atk}  ·  DEF ${S.dragon.def}  ·  SPD ${S.dragon.spd}  ·  HP ${S.dragon.maxHp}`,W/2,110);
+  const bob=Math.sin(frame*.06)*5;drawDragon(W/2-20,H*.52+bob,1.4,S.dragon.col,'right',false);
+  if(Math.floor(frame/44)%2===0){ctx.fillStyle='#c8a84b';ctx.font='11px "Cinzel",serif';ctx.fillText('— Click to Play Again —',W/2,H-26);}
+}
+
+function screenGameOver(){
+  drawBg('#050005','#180010');drawStars(.5);
+  ctx.textAlign='center';ctx.save();ctx.shadowColor='#880000';ctx.shadowBlur=22;ctx.fillStyle='#cc3333';ctx.font='bold 28px "Cinzel Decorative",serif';ctx.fillText('DEFEATED',W/2,78);ctx.restore();
+  ctx.fillStyle='#f0ddb8';ctx.font='italic 13px "IM Fell English",serif';ctx.fillText(`${S.dragon.name} has fallen in battle…`,W/2,108);
+  ctx.save();ctx.translate(W/2,H*.52);ctx.rotate(Math.PI/2);ctx.globalAlpha=.5;drawDragon(0,0,.95,S.dragon.col,'right',false);ctx.restore();
+  if(Math.floor(frame/44)%2===0){ctx.fillStyle='#cc5544';ctx.font='11px "Cinzel",serif';ctx.fillText('— Click to Try Again —',W/2,H-26);}
+}
+
+// ══════════════════════════════════════════
+// INPUT
+// ══════════════════════════════════════════
+canvas.addEventListener('click',(ev)=>{
+  if(S.screen==='travel'){advanceTravel();return;}
+  if(S.screen==='village'){
+    const rect=canvas.getBoundingClientRect();
+    const cx=(ev.clientX-rect.left)/scale,cy=(ev.clientY-rect.top)/scale;
+    const v=VILLAGES[S.village];
+    v.npcs.forEach((npc,i)=>{
+      const dx=cx-npc.x,dy=cy-(npc.y-18);
+      if(dx*dx+dy*dy<1600)openNPC(i);
+    });
+    return;
+  }
+  switch(S.screen){
+    case 'title': S=newState();S.screen='egg';break;
+    case 'egg': S.cracks++;if(S.cracks>=5){S.screen='hatching';S.hatchT=0;}break;
+    case 'victory': case 'gameover': reset();break;
+  }
+});
+document.getElementById('nmin').addEventListener('keydown',e=>{if(e.key==='Enter')setName();});
+
+function reset(){S=newState();_mc=null;_prevLog='';['msg-ov','name-ov','shop-ov','npc-ov','village-ui'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display='none';});setScreen('title');}
+
+
+
+// ══════════════════════════════════════════
+// TRAVEL / CUTSCENE SYSTEM
+// ══════════════════════════════════════════
+function travelTo(destIdx){
+  const seq=TRAVEL_SEQ[destIdx];
+  S.travel={pages:seq.pages,page:0,dest:destIdx,dragonX:-55,dragonDir:1};
+  S.screen='travel';
+  // hide all UI panels
+  ['hp-bars','battle-ui','raising-ui','village-ui'].forEach(id=>{
+    const el=document.getElementById(id);if(el)el.style.display='none';
+  });
+}
+
+function advanceTravel(){
+  const t=S.travel;if(!t)return;
+  if(t.page<t.pages.length-1){t.page++;t.dragonX=-55;}
+  else{S.travel=null;S.village=t.dest;setScreen('village');}
+}
+
+function wrapText(c,text,x,y,maxW,lineH,centerY){
+  // Split on newline chars first for paragraph breaks
+  const paras=text.split('\n');
+  let totalLines=0;
+  const allLines=[];
+  paras.forEach(para=>{
+    if(!para.trim()){allLines.push('');return;}
+    const words=para.split(' ');
+    let line='';
+    words.forEach(w=>{
+      const test=line?line+' '+w:w;
+      if(c.measureText(test).width>maxW&&line){allLines.push(line);line=w;}
+      else line=test;
+    });
+    if(line)allLines.push(line);
+  });
+  // optionally center block vertically
+  const startY=centerY?y-(allLines.length*lineH)/2:y;
+  let cy=startY;
+  allLines.forEach(ln=>{c.fillText(ln,x,cy);cy+=ln===''?lineH*.55:lineH;});
+  return cy;
+}
+
+function drawTravelMountains(col1,col2){
+  // Layered silhouette peaks
+  ctx.save();
+  [[col2,[[0,H],[70,H*.58],[130,H*.72],[200,H*.52],[260,H*.66],[330,H*.48],[390,H*.63],[450,H*.55],[W,H*.68],[W,H]]],
+   [col1,[[0,H],[40,H*.68],[100,H*.62],[170,H*.72],[230,H*.58],[300,H*.68],[360,H*.56],[420,H*.66],[W,H*.60],[W,H]]]
+  ].forEach(([col,pts])=>{
+    ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);
+    for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i][0],pts[i][1]);
+    ctx.closePath();ctx.fill();
+  });
+  ctx.restore();
+}
+
+function screenTravel(){
+  const t=S.travel;if(!t)return;
+  const v=VILLAGES[t.dest];
+  const pg=t.pages[t.page];
+
+  // Sky
+  const sg=ctx.createLinearGradient(0,0,0,H);
+  sg.addColorStop(0,v.sky[0]);sg.addColorStop(0.6,v.sky[1]);sg.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle=v.sky[0];ctx.fillRect(0,0,W,H);
+  const sg2=ctx.createLinearGradient(0,0,0,H*.7);sg2.addColorStop(0,v.sky[0]);sg2.addColorStop(1,v.sky[1]);
+  ctx.fillStyle=sg2;ctx.fillRect(0,0,W,H*.7);
+  drawStars(.5);
+
+  // Distant moon glow
+  const mg=ctx.createRadialGradient(W*.8,H*.12,5,W*.8,H*.12,80);
+  mg.addColorStop(0,'rgba(200,170,80,.14)');mg.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle=mg;ctx.fillRect(W*.5,0,W*.5,H*.4);
+
+  // Mountains background
+  const mBg=v.sky[1]+'aa';
+  const mFg=v.gnd[0];
+  drawTravelMountains(mFg,mBg);
+
+  // Flying dragon (silhouette)
+  t.dragonX+=0.55;
+  if(t.dragonX>W+65)t.dragonX=-65;
+  ctx.save();ctx.globalAlpha=.62;
+  drawDragon(t.dragonX,H*.38+Math.sin(frame*.04+t.dragonX*.02)*8,.8,S.dragon.col,'right',false);
+  ctx.restore();
+
+  // Ground strip
+  const gg=ctx.createLinearGradient(0,H*.72,0,H);gg.addColorStop(0,v.gnd[0]);gg.addColorStop(1,v.gnd[1]);
+  ctx.fillStyle=gg;ctx.fillRect(0,H*.72,W,H*.28);
+
+  // ── PAGE CONTENT ──
+  ctx.textAlign='center';
+
+  if(!pg.story){
+    // QUOTE PAGE: large italic quote + attribution below
+    const qy=H*.16;
+    ctx.save();
+    // quote background vignette
+    const qg=ctx.createRadialGradient(W/2,H*.38,20,W/2,H*.38,200);
+    qg.addColorStop(0,'rgba(0,0,0,.55)');qg.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=qg;ctx.fillRect(0,0,W,H*.72);
+    // opening guillemet
+    ctx.fillStyle='rgba(200,168,75,.35)';ctx.font='48px "IM Fell English",serif';ctx.fillText('\u00ab',W*.12,qy+32);
+    // quote text
+    ctx.fillStyle='#f0e8d0';ctx.font='italic 11.5px "IM Fell English",serif';
+    const qEnd=wrapText(ctx,pg.text,W/2,qy,W*.78,20,false);
+    // closing guillemet
+    ctx.fillStyle='rgba(200,168,75,.35)';ctx.font='48px "IM Fell English",serif';ctx.fillText('\u00bb',W*.88,qEnd+10);
+    // attribution
+    ctx.fillStyle='#8a6a30';ctx.font='9px "Cinzel",serif';
+    wrapText(ctx,pg.attrib,W/2,Math.min(qEnd+28,H*.65),W*.6,14,false);
+    ctx.restore();
+  }else{
+    // STORY PAGE: narrative prose
+    ctx.save();
+    const sg3=ctx.createRadialGradient(W/2,H*.42,10,W/2,H*.42,210);
+    sg3.addColorStop(0,'rgba(0,0,0,.6)');sg3.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=sg3;ctx.fillRect(0,H*.08,W,H*.62);
+    ctx.fillStyle='#ddd0b8';ctx.font='11px "IM Fell English",serif';
+    wrapText(ctx,pg.text,W/2,H*.14,W*.8,19,false);
+    ctx.restore();
+  }
+
+  // ── BOTTOM BAR ──
+  // Destination label
+  ctx.fillStyle=v.acc+'cc';ctx.font='bold 10px "Cinzel Decorative",serif';
+  ctx.fillText('Travelling to '+v.name,W/2,H*.84);
+
+  // Progress dots
+  for(let i=0;i<t.pages.length;i++){
+    ctx.beginPath();ctx.arc(W/2+(i-t.pages.length/2+.5)*18,H*.89,3.5,0,Math.PI*2);
+    ctx.fillStyle=i===t.page?'#c8a84b':'rgba(255,255,255,.18)';ctx.fill();
+  }
+
+  // Click prompt
+  if(Math.floor(frame/28)%2===0){
+    ctx.fillStyle='rgba(200,168,75,.65)';ctx.font='9.5px "Cinzel",serif';
+    const isLast=t.page>=t.pages.length-1;
+    ctx.fillText(isLast?'[ Click to Arrive in '+v.name+' ]':'[ Click to Continue ]',W/2,H*.95);
+  }
+}
+
+// ══════════════════════════════════════════
+// VILLAGE FUNCTIONS
+// ══════════════════════════════════════════
+function leaveVillage(){S.day=0;S.acMsg='';setScreen('raising');}
+
+function openNPC(idx){
+  const v=VILLAGES[S.village];
+  const npc=v.npcs[idx];
+  if(!npc)return;
+  S.npcOpen=idx;
+  document.getElementById('npc-nm').textContent=npc.name;
+  document.getElementById('npc-nm').style.color=npc.col.main;
+  const tc=tcolor(npc.type);
+  document.getElementById('npc-typ').textContent=(TI[npc.type]||'')+' '+npc.type.toUpperCase();
+  document.getElementById('npc-typ').style.background=tc;
+  document.getElementById('npc-txt').textContent=npc.lines;
+  const taskBox=document.getElementById('npc-task-box');
+  if(npc.task){
+    taskBox.style.display='block';
+    document.getElementById('npc-tdesc').textContent='📋 Task: '+npc.task.desc;
+    document.getElementById('npc-trew').textContent='🎁 Reward: '+rewardStr(npc.task.rew);
+    refreshTaskUI(npc.task);
+  }else{
+    taskBox.style.display='none';
+  }
+  document.getElementById('npc-ov').style.display='block';
+}
+function refreshTaskUI(task){
+  const done=checkTask(task);
+  const claimed=S.tasksClaimed.has(task.id);
+  const btn=document.getElementById('npc-claim');
+  const claimedSpan=document.getElementById('npc-claimed');
+  const prog=document.getElementById('npc-tprog');
+  prog.textContent=taskProgress(task);
+  if(claimed){
+    btn.style.display='none';
+    claimedSpan.style.display='inline';
+  }else{
+    btn.style.display='inline';
+    claimedSpan.style.display='none';
+    btn.disabled=!done;
+    btn.textContent=done?'✨ Claim Reward!':'Not Yet Complete';
+  }
+}
+function closeNPC(){
+  document.getElementById('npc-ov').style.display='none';
+  S.npcOpen=-1;
+}
+function claimTask(){
+  const v=VILLAGES[S.village];
+  const npc=v.npcs[S.npcOpen];
+  if(!npc||!npc.task)return;
+  if(S.tasksClaimed.has(npc.task.id))return;
+  if(!checkTask(npc.task))return;
+  S.tasksClaimed.add(npc.task.id);
+  applyReward(npc.task.rew);
+  refreshTaskUI(npc.task);
+  updateRaising();
+}
+function checkTask(task){
+  const d=S.dragon;
+  switch(task.type){
+    case 'wild_win': return S.wildWins>=task.target;
+    case 'gold':     return d.gold>=task.target;
+    case 'stat':     return d[task.stat]>=task.target;
+    case 'item':     return (d.potions+d.elixirs)>=task.target;
+    default: return false;
+  }
+}
+function taskProgress(task){
+  const d=S.dragon;
+  switch(task.type){
+    case 'wild_win': return `Wild wins: ${S.wildWins}/${task.target}`;
+    case 'gold':     return `Gold: ${d.gold}/${task.target}🪙`;
+    case 'stat':     return `${task.stat.toUpperCase()}: ${d[task.stat]}/${task.target}`;
+    case 'item':     return `Items: ${d.potions+d.elixirs}/${task.target}`;
+    default: return '';
+  }
+}
+function applyReward(rew){
+  const d=S.dragon;
+  switch(rew.type){
+    case 'gold':     d.gold+=rew.amount; break;
+    case 'potion':   d.potions+=rew.amount; break;
+    case 'elixir':   d.elixirs+=rew.amount; break;
+    case 'stat_atk': d.atk+=rew.amount; break;
+    case 'stat_def': d.def+=rew.amount; break;
+    case 'stat_spd': d.spd+=rew.amount; break;
+    case 'stat_hp':  d.maxHp+=rew.amount;d.hp=Math.min(d.hp+Math.floor(rew.amount/2),d.maxHp); break;
+    case 'heal':     d.hp=d.maxHp; break;
+  }
+}
+function rewardStr(r){
+  const t={gold:`${r.amount}🪙`,potion:`🧪 Potion ×${r.amount}`,elixir:`✨ Elixir ×${r.amount}`,
+    stat_atk:`ATK +${r.amount}`,stat_def:`DEF +${r.amount}`,stat_spd:`SPD +${r.amount}`,
+    stat_hp:`MaxHP +${r.amount}`,heal:'Full HP Restore'};
+  return t[r.type]||r.type;
+}
+
+// ── VILLAGE CANVAS DRAWING ──
+function drawBuilding(cx,by,w,h,rh,wc,rc,lit,acc){
+  // wall shadow
+  ctx.fillStyle='rgba(0,0,0,.3)';ctx.fillRect(cx-w/2+4,by-h+4,w,h);
+  // wall
+  ctx.fillStyle=wc;ctx.fillRect(cx-w/2,by-h,w,h);
+  ctx.strokeStyle='rgba(0,0,0,.4)';ctx.lineWidth=1.5;ctx.strokeRect(cx-w/2,by-h,w,h);
+  // roof shadow
+  ctx.save();ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.moveTo(cx-w/2-3+3,by-h+3);ctx.lineTo(cx+w/2+3+3,by-h+3);ctx.lineTo(cx+3,by-h-rh+3);ctx.closePath();ctx.fill();ctx.restore();
+  // roof
+  ctx.fillStyle=rc;ctx.beginPath();ctx.moveTo(cx-w/2-3,by-h);ctx.lineTo(cx+w/2+3,by-h);ctx.lineTo(cx,by-h-rh);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=1.5;ctx.stroke();
+  // door
+  ctx.fillStyle=acc||'rgba(0,0,0,.5)';ctx.fillRect(cx-8,by-22,16,22);
+  ctx.strokeStyle='rgba(0,0,0,.5)';ctx.lineWidth=1;ctx.strokeRect(cx-8,by-22,16,22);
+  // door handle
+  ctx.fillStyle='#c8a84b';ctx.beginPath();ctx.arc(cx+4,by-12,2,0,Math.PI*2);ctx.fill();
+  // windows with light
+  if(lit){
+    const fl=.55+.3*Math.sin(frame*.06+cx);
+    ctx.fillStyle=`rgba(255,200,80,${fl*.8})`;ctx.fillRect(cx-24,by-h+12,13,11);ctx.fillRect(cx+11,by-h+12,13,11);
+    const gw=ctx.createRadialGradient(cx-17,by-h+18,2,cx-17,by-h+18,22);gw.addColorStop(0,`rgba(255,180,60,${.22*fl})`);gw.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=gw;ctx.fillRect(cx-42,by-h,50,45);
+    const gw2=ctx.createRadialGradient(cx+18,by-h+18,2,cx+18,by-h+18,22);gw2.addColorStop(0,`rgba(255,180,60,${.22*fl})`);gw2.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=gw2;ctx.fillRect(cx-8,by-h,50,45);
+  }else{
+    ctx.fillStyle='rgba(30,20,10,.7)';ctx.fillRect(cx-24,by-h+12,13,11);ctx.fillRect(cx+11,by-h+12,13,11);
+  }
+  // window frames
+  ctx.strokeStyle='rgba(0,0,0,.4)';ctx.lineWidth=1;ctx.strokeRect(cx-24,by-h+12,13,11);ctx.strokeRect(cx+11,by-h+12,13,11);
+}
+function drawLantern(x,y){
+  ctx.save();
+  ctx.fillStyle='#4a2a08';ctx.fillRect(x-2,y-28,4,28);
+  ctx.fillStyle='#8a6020';ctx.fillRect(x-5,y-36,10,10);ctx.strokeStyle='rgba(0,0,0,.4)';ctx.lineWidth=1;ctx.strokeRect(x-5,y-36,10,10);
+  const fl=.6+.4*Math.sin(frame*.09+x*.1);
+  const gw=ctx.createRadialGradient(x,y-31,1,x,y-31,26);gw.addColorStop(0,`rgba(255,180,60,${.5*fl})`);gw.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle=gw;ctx.fillRect(x-28,y-58,56,50);
+  ctx.fillStyle=`rgba(255,230,120,${.95*fl})`;ctx.beginPath();ctx.arc(x,y-31,3,0,Math.PI*2);ctx.fill();
+  ctx.restore();
+}
+function drawTree(x,y,s,col){
+  s=s||1;col=col||'#2a5a18';
+  ctx.fillStyle='#3a2010';ctx.fillRect(x-3*s,y,5*s,12*s);
+  for(let i=0;i<3;i++){
+    ctx.fillStyle=i===0?col:i===1?col+'cc':'#1a3a10';
+    const r=(14-i*3)*s,ty=y-(8+i*12)*s;
+    ctx.beginPath();ctx.moveTo(x-r,ty+r*.8);ctx.lineTo(x+r,ty+r*.8);ctx.lineTo(x,ty);ctx.closePath();ctx.fill();
+  }
+}
+function drawVillageGround(v){
+  const g=ctx.createLinearGradient(0,H*.6,0,H);g.addColorStop(0,v.gnd[0]);g.addColorStop(1,v.gnd[1]);
+  ctx.fillStyle=g;ctx.fillRect(0,H*.6,W,H*.4);
+  // path
+  ctx.fillStyle='rgba(120,80,30,.22)';
+  ctx.beginPath();ctx.moveTo(0,H*.73);ctx.bezierCurveTo(W*.2,H*.68,W*.7,H*.72,W,H*.70);ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.closePath();ctx.fill();
+  // cobblestones
+  ctx.save();ctx.globalAlpha=.12;
+  for(let i=0;i<8;i++){const px=i*62+20,py=H*.78+Math.sin(i*.8)*6;ctx.fillStyle='#886644';ctx.beginPath();ctx.ellipse(px,py,18,8,0,0,Math.PI*2);ctx.fill();}
+  ctx.restore();
+}
+
+function screenVillage(){
+  const v=VILLAGES[S.village];
+  // sky
+  const sg=ctx.createLinearGradient(0,0,0,H*.62);sg.addColorStop(0,v.sky[0]);sg.addColorStop(1,v.sky[1]);
+  ctx.fillStyle=sg;ctx.fillRect(0,0,W,H*.62);
+  drawStars(.45);
+  // moon (smaller, warmer per village)
+  drawMoon(W*.82,H*.12,16,v.acc+'cc','#0a0408');
+  drawVillageGround(v);
+  // buildings
+  const bc=v.bldCols;
+  drawBuilding(92, 238,88,72,32,bc[0][0],bc[0][1],true,v.acc+'88');
+  drawBuilding(248,232,105,80,36,bc[1][0],bc[1][1],true,v.acc+'88');
+  drawBuilding(390,240,82,68,28,bc[2][0],bc[2][1],true,v.acc+'88');
+  // lanterns between buildings
+  drawLantern(168,238);drawLantern(312,235);
+  // trees
+  const treeCol={fire:'#3a2010',water:'#1a3a28',wind:'#1a4a28',earth:'#2a3a10',neutral:'#2a1a3a'}[v.npcs[0].type]||'#2a4018';
+  drawTree(50,245,.8,treeCol);drawTree(445,248,.75,treeCol);
+  // player dragon (small, lower left, bobbing)
+  const bob=Math.sin(frame*.05)*3;
+  drawDragon(38,H*.73+bob,.72,S.dragon.col,'right',S.dragon.level<=2);
+  // NPC dragons
+  v.npcs.forEach((npc,i)=>{
+    const hover=Math.sin(frame*.06+i)*2.5;
+    // glow ring if task available and not claimed
+    if(npc.task&&!S.tasksClaimed.has(npc.task.id)&&checkTask(npc.task)){
+      ctx.save();ctx.globalAlpha=.25+.1*Math.sin(frame*.1+i);
+      ctx.fillStyle='#88ff88';ctx.beginPath();ctx.arc(npc.x,npc.y-18,28,0,Math.PI*2);ctx.fill();ctx.restore();
+    }
+    drawDragon(npc.x,npc.y+hover,.9,npc.col,'right',false);
+    // name tag
+    ctx.save();ctx.textAlign='center';
+    const nm=npc.name;const tw=ctx.measureText(nm).width+16;
+    ctx.fillStyle='rgba(8,3,20,.8)';roundRect(ctx,npc.x-tw/2,npc.y-88,tw,16,4);ctx.fill();
+    ctx.strokeStyle=npc.col.main;ctx.lineWidth=1;roundRect(ctx,npc.x-tw/2,npc.y-88,tw,16,4);ctx.stroke();
+    ctx.fillStyle=npc.col.main;ctx.font='bold 10px "Cinzel",serif';ctx.fillText(nm,npc.x,npc.y-76);
+    // task indicator
+    if(npc.task){
+      const cl=S.tasksClaimed.has(npc.task.id),dn=checkTask(npc.task);
+      ctx.font='9px serif';ctx.fillText(cl?'✓':dn?'!':'…',npc.x+22,npc.y-96);
+    }
+    // click hint
+    ctx.globalAlpha=.45+.2*Math.sin(frame*.08+i);
+    ctx.fillStyle='#c8a84b';ctx.font='9px "Cinzel",serif';ctx.fillText('[ Talk ]',npc.x,npc.y+52);
+    ctx.restore();
+  });
+  // village name at top
+  ctx.textAlign='center';ctx.save();
+  ctx.shadowColor=v.acc;ctx.shadowBlur=12;
+  ctx.fillStyle=v.acc;ctx.font='bold 14px "Cinzel Decorative",serif';
+  ctx.fillText(v.name,W/2,28);ctx.restore();
+  ctx.fillStyle='rgba(200,168,75,.5)';ctx.font='9px "Cinzel",serif';
+  ctx.fillText('Click a dragon to talk  ·  🗺️ Explore & complete tasks for rewards',W/2,44);
+}
+function roundRect(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.lineTo(x+w-r,y);c.quadraticCurveTo(x+w,y,x+w,y+r);c.lineTo(x+w,y+h-r);c.quadraticCurveTo(x+w,y+h,x+w-r,y+h);c.lineTo(x+r,y+h);c.quadraticCurveTo(x,y+h,x,y+h-r);c.lineTo(x,y+r);c.quadraticCurveTo(x,y,x+r,y);c.closePath();}
+
+// ══════════════════════════════════════════
+// LOOP
+// ══════════════════════════════════════════
+function loop(){
+  frame++;ctx.clearRect(0,0,W,H);
+  if(S.battle&&S.battle.animT>0)S.battle.animT--;
+  switch(S.screen){
+    case 'title':    screenTitle();    break;
+    case 'egg':      screenEgg();      break;
+    case 'hatching': screenHatching(); break;
+    case 'raising':  screenRaising();  break;
+    case 'village':  screenVillage();  break;
+    case 'travel':   screenTravel();   break;
+    case 'battle':   screenBattle();   break;
+    case 'victory':  screenVictory();  break;
+    case 'gameover': screenGameOver(); break;
+  }
+  requestAnimationFrame(loop);
+}
+loop();
+
+return{pickMove,act,openShop,closeShop,buyItem,selType,setName,closeMsg,usePotion,flee,leaveVillage,openNPC,closeNPC,claimTask,advanceTravel};
+})();
+</script>
+
+</body>
+</html>
